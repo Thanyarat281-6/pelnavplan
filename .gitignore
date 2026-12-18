@@ -1,0 +1,10 @@
+# ไม่ขึ้น GitHub
+_backup_original/
+_git/
+static_site/
+__pycache__/
+# รูปต้นฉบับขนาดใหญ่ (เว็บใช้แค่ static/img/web)
+static/img/*.jpg
+static/img/*.JPG
+static/img/*.jpeg
+static/img/*.png

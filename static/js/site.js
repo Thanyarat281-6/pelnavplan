@@ -1,0 +1,109 @@
+// ===== PelNavPlan หน้าโชว์โปรเจค – interactions =====
+document.addEventListener("DOMContentLoaded", () => {
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+  const thDate = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("th-TH", { month: "short", year: "2-digit" });
+
+  // ---- ช่วงเวลาของแต่ละส่วน (แปลงเป็นวันที่ไทย) ----
+  $$(".d[data-start]").forEach((el) => (el.textContent = `${thDate(el.dataset.start)} – ${thDate(el.dataset.end)}`));
+
+  // ---- Reveal + เริ่ม animation ส่วน progress ----
+  let started = false;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      en.target.classList.add("visible");
+      if (en.target.id === "progress" && !started) { started = true; startProgress(); }
+      io.unobserve(en.target);
+    });
+  }, { threshold: 0.1 });
+  $$(".reveal").forEach((s) => io.observe(s));
+
+  function startProgress() {
+    const ring = $("#ringFg");
+    if (!ring) return;
+    const pct = Number(ring.dataset.pct);
+    ring.style.strokeDashoffset = 2 * Math.PI * 52 * (1 - pct / 100);
+    let n = 0;
+    const t = setInterval(() => {
+      n = Math.min(pct, n + 1);
+      $("#ringNum").textContent = n;
+      if (n >= pct) clearInterval(t);
+    }, 1400 / Math.max(pct, 1));
+    $$(".fill").forEach((f, i) => setTimeout(() => (f.style.width = f.dataset.pct + "%"), 120 * i));
+  }
+
+  // ---- Nav ไฮไลต์ section ปัจจุบัน + ปุ่มกลับด้านบน ----
+  const toTop = $("#toTop");
+  const links = [...$$(".nav-links a")];
+  const targets = links.map((a) => $(a.getAttribute("href")));
+  window.addEventListener("scroll", () => {
+    toTop.classList.toggle("show", window.scrollY > 600);
+    let cur = -1;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top < 160) cur = i; });
+    links.forEach((a, i) => a.classList.toggle("active", i === cur));
+  }, { passive: true });
+  toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+  // ---- Abstract อ่านต่อ / ย่อ ----
+  const abs = $("#absText"), absBtn = $("#absToggle");
+  absBtn.addEventListener("click", () => {
+    const collapsed = abs.classList.toggle("clamp");
+    absBtn.classList.toggle("open", !collapsed);
+    absBtn.firstChild.textContent = collapsed ? "อ่านต่อ " : "ย่อ ";
+  });
+  $$(".link-card.soon").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
+
+  // ---- Modal ผลงานการแข่งขัน (แกลเลอรีรูป + รายละเอียด) ----
+  const modal = $("#achModal"), main = $("#galMain"), thumbs = $("#galThumbs"), info = $("#achInfo");
+  let photos = [], idx = 0;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const mark = (s) => (String(s).includes("รอข้อมูล") ? `<span class="todo-mark">${esc(s)}</span>` : esc(s));
+
+  function show(i) {
+    idx = (i + photos.length) % photos.length;
+    main.src = photos[idx];
+    [...thumbs.children].forEach((t, k) => t.classList.toggle("on", k === idx));
+    $("#galPrev").style.display = $("#galNext").style.display = photos.length > 1 ? "" : "none";
+  }
+  function openModal(list, html) {
+    photos = list;
+    thumbs.innerHTML = list.map((p) => `<img src="${p}" alt="">`).join("");
+    [...thumbs.children].forEach((t, k) => t.addEventListener("click", () => show(k)));
+    thumbs.style.display = list.length > 1 ? "" : "none";
+    info.innerHTML = html;
+    show(0);
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+  function closeModal() { modal.classList.remove("open"); document.body.style.overflow = ""; }
+
+  $$(".ach").forEach((card) => card.addEventListener("click", () => {
+    const a = window.ACH[Number(card.dataset.ach)];
+    openModal(a.photos.map((p) => window.IMG_BASE + p), `
+      <span class="award-badge"><i class="fa-solid fa-medal"></i>${esc(a.award)}</span>
+      <h3>${esc(a.title)}</h3>
+      <p>${esc(a.desc)}</p>
+      <div class="info-list">
+        <div><i class="fa-solid fa-list"></i><span><b>ประเภทการแข่งขัน</b>${esc(a.category)}</span></div>
+        <div><i class="fa-solid fa-layer-group"></i><span><b>ระดับ</b>${esc(a.level)}</span></div>
+        <div><i class="fa-regular fa-calendar"></i><span><b>วันที่</b>${mark(a.date)}</span></div>
+        <div><i class="fa-solid fa-location-dot"></i><span><b>สถานที่</b>${mark(a.venue)}</span></div>
+        <div><i class="fa-solid fa-building"></i><span><b>ผู้จัด</b>${mark(a.organizer)}</span></div>
+        <div><i class="fa-solid fa-sack-dollar"></i><span><b>เงินรางวัล</b>${esc(a.prize)}</span></div>
+      </div>`);
+  }));
+  $$(".act.clickable").forEach((c) => c.addEventListener("click", () =>
+    openModal([c.dataset.photo], `<h3>${esc(c.dataset.title)}</h3><p>${esc(c.dataset.sub)}</p>`)));
+
+  $("#galPrev").addEventListener("click", () => show(idx - 1));
+  $("#galNext").addEventListener("click", () => show(idx + 1));
+  $("#achClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (!modal.classList.contains("open")) return;
+    if (e.key === "Escape") closeModal();
+    if (e.key === "ArrowRight") show(idx + 1);
+    if (e.key === "ArrowLeft") show(idx - 1);
+  });
+});

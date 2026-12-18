@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ขั้นที่ {{ n }}: {{ w.title }} | {{ p.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  {% set status_th = {'done': 'เสร็จแล้ว', 'doing': 'กำลังทำ', 'todo': 'ยังไม่เริ่ม'} %}
+  {% set owner_name = {'w': p.members[0].short, 't': p.members[1].short, 'both': 'ทำด้วยกัน', 'team': 'ทีม/หมอ/อาจารย์'} %}
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="{{ url_for('home') }}" class="brand"><i class="fa-solid fa-bone"></i> <span>Pel<b>Nav</b>Plan</span></a>
+      <div class="nav-links">
+        <a href="{{ url_for('home') }}#team">Team</a>
+        <a href="{{ url_for('home') }}#workflow" class="active">Workflow</a>
+        <a href="{{ url_for('home') }}#achievements">Achievements</a>
+      </div>
+      <a class="btn" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-gantt"></i> Dashboard</a>
+    </div>
+  </nav>
+
+  <main>
+    <p class="crumb"><a href="{{ url_for('home') }}">หน้าแรก</a> / <a href="{{ url_for('home') }}#workflow">Workflow</a> / ขั้นที่ {{ n }}</p>
+
+    <!-- แถบขั้นตอนทั้งหมด -->
+    <div class="mini-flow">
+      {% for x in wf %}
+      <a class="{{ x.status }} {% if loop.index == n %}cur{% endif %}" href="{{ url_for('workflow_step', n=loop.index) }}">
+        <span class="n">{{ loop.index }}</span>{{ x.title }}
+      </a>
+      {% endfor %}
+    </div>
+
+    <!-- หัวข้อ -->
+    <div class="card wf-head {{ w.status }}">
+      <div class="ic"><i class="{{ w.icon }}"></i></div>
+      <div>
+        <small>STEP {{ n }} OF {{ wf | length }}</small>
+        <h1>{{ w.title }}</h1>
+        <p>{{ w.title_th }} — {{ w.desc }}</p>
+      </div>
+      <div class="wf-dates">
+        <span class="status {{ w.status }}">{{ status_th[w.status] }}</span>
+        {% if w.start %}<span><i class="fa-regular fa-calendar"></i> <span class="d" data-start="{{ w.start }}" data-end="{{ w.end }}"></span></span>{% endif %}
+      </div>
+    </div>
+
+    <div class="wf-grid">
+      <div class="card wf-box">
+        <h3><i class="fa-solid fa-list-check"></i>ขั้นตอนย่อย</h3>
+        <ol class="steps-list">{% for st in w.steps %}<li>{{ st }}</li>{% endfor %}</ol>
+      </div>
+      <div class="card wf-box">
+        <h3><i class="fa-solid fa-screwdriver-wrench"></i>เครื่องมือที่ใช้</h3>
+        <div class="chips">{% for t in w.tools %}<span class="chip">{{ t }}</span>{% endfor %}</div>
+        <h3 style="margin-top:20px"><i class="fa-solid fa-box-open"></i>ผลลัพธ์ของขั้นนี้</h3>
+        <div class="output">{{ w.output }}</div>
+      </div>
+    </div>
+
+    {% if w.tasks %}
+    <div class="card wf-box" style="margin-top:20px">
+      <h3><i class="fa-solid fa-table-list"></i>งานที่เกี่ยวข้อง</h3>
+      <div style="overflow-x:auto">
+      <table class="t-table">
+        <thead><tr><th>งาน</th><th>ผู้รับผิดชอบ</th><th>เริ่ม</th><th>สิ้นสุด</th><th>สถานะ</th></tr></thead>
+        <tbody>
+          {% for t in w.tasks %}
+          <tr>
+            <td>{{ t.title }}<br><small style="color:var(--muted)">{{ t.note }}</small></td>
+            <td>{{ owner_name[t.owner] }}</td>
+            <td class="dd" data-d="{{ t.start }}"></td>
+            <td class="dd" data-d="{{ t.end }}"></td>
+            <td><span class="status {{ t.status }}">{{ status_th[t.status] }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="pager">
+      {% if n > 1 %}<a class="btn ghost" href="{{ url_for('workflow_step', n=n-1) }}"><i class="fa-solid fa-arrow-left"></i> {{ wf[n-2].title }}</a>{% else %}<span></span>{% endif %}
+      {% if n < wf|length %}<a class="btn" href="{{ url_for('workflow_step', n=n+1) }}">{{ wf[n].title }} <i class="fa-solid fa-arrow-right"></i></a>
+      {% else %}<a class="btn" href="{{ url_for('home') }}#workflow">กลับหน้า Workflow</a>{% endif %}
+    </div>
+  </main>
+
+  <footer>© 2026 Project {{ p.name }} · <a href="{{ url_for('home') }}">หน้าแรก</a> · <a href="{{ url_for('dashboard') }}">Dashboard</a></footer>
+
+  <script>
+    const th = (iso, o) => new Date(iso + "T00:00:00").toLocaleDateString("th-TH", o);
+    document.querySelectorAll(".dd").forEach((el) => (el.textContent = th(el.dataset.d, { day: "numeric", month: "short", year: "2-digit" })));
+    document.querySelectorAll(".d[data-start]").forEach((el) =>
+      (el.textContent = th(el.dataset.start, { day: "numeric", month: "short", year: "2-digit" }) + " – " + th(el.dataset.end, { day: "numeric", month: "short", year: "2-digit" })));
+  </script>
+</body>
+</html>

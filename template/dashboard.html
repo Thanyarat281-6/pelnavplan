@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ p.name }} | Progress Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+  {% set status_th = {'done': 'เสร็จแล้ว', 'doing': 'กำลังทำ', 'todo': 'ยังไม่เริ่ม'} %}
+  {% set owner_name = {'w': p.members[0].short, 't': p.members[1].short, 'both': 'ทำด้วยกัน', 'team': 'ทีม/หมอ/อาจารย์'} %}
+  {% set photos = {'w': 'm_witsarut.jpg', 't': 'm_thanyarat.jpg'} %}
+  {% macro img(f) %}{{ url_for('static', filename='img/web/' ~ f) }}{% endmacro %}
+
+  <div class="frame">
+    <!-- ===== Sidebar ===== -->
+    <aside class="side">
+      <div class="logo">Pel<b>Nav</b>Plan</div>
+      <div class="sub">Progress Dashboard</div>
+      <div class="label">เมนู</div>
+      <a class="item active" href="#overview"><i class="fa-solid fa-gauge"></i> ภาพรวม</a>
+      <a class="item" href="#gantt"><i class="fa-solid fa-chart-gantt"></i> Gantt Chart</a>
+      <a class="item" href="#parts"><i class="fa-solid fa-layer-group"></i> รายส่วน &amp; ทีม</a>
+      <a class="item" href="#tasks"><i class="fa-solid fa-list-check"></i> รายการงาน</a>
+      <div class="bottom">
+        <a class="item" href="{{ url_for('home') }}"><i class="fa-solid fa-house"></i> หน้าโปรเจค</a>
+        <a class="item" href="{{ url_for('api') }}"><i class="fa-solid fa-code"></i> JSON API</a>
+        <div class="upd">อัปเดตล่าสุด {{ p.updated }}</div>
+      </div>
+    </aside>
+
+    <!-- ===== Content ===== -->
+    <div class="content">
+      <div class="topbar" id="overview">
+        <div class="dots"><i style="background:#0ea5b7"></i><i style="background:#3b82f6"></i><i style="background:#6d5df0"></i></div>
+        <h1>{{ p.phase }}</h1>
+        <div class="avatars">{% for m in p.members %}<img src="{{ img(photos[m.id]) }}" alt="{{ m.name }}" title="{{ m.name }}">{% endfor %}</div>
+      </div>
+
+      <div class="title-row">
+        <div class="title-banner">
+          <div class="ic"><i class="fa-solid fa-bone"></i></div>
+          <div><h2>{{ p.name }} · {{ p.title_th }}</h2><p>{{ p.title_en }}</p></div>
+        </div>
+        {% for m in s.members %}
+        <div class="mchip"><img src="{{ img(photos[m.id]) }}" alt=""><div><b>{{ m.name }}</b><span>{{ m.done }}/{{ m.total }} งานเสร็จ · {{ m.pct }}%</span></div></div>
+        {% endfor %}
+      </div>
+
+      <!-- KPI -->
+      <div class="grid g-kpi">
+        <div class="panel ring-panel">
+          <div class="ring-kpi">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 120 120" class="ring"><defs><linearGradient id="rgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5b7"/><stop offset="100%" stop-color="#4f6bed"/></linearGradient></defs><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" data-pct="{{ s.overall }}"/></svg>
+              <div class="ring-label"><span><span id="ringNum">0</span>%</span></div>
+            </div>
+            <div><h4>ความคืบหน้ารวม</h4><p>คิดจากงานทั้งหมด {{ tasks | length }} งาน</p></div>
+          </div>
+        </div>
+        <div class="panel kpi done"><div class="ic"><i class="fa-solid fa-circle-check"></i></div><b>{{ s.count.done }}</b><span>งานเสร็จแล้ว</span></div>
+        <div class="panel kpi doing"><div class="ic"><i class="fa-solid fa-spinner"></i></div><b>{{ s.count.doing }}</b><span>กำลังทำ</span></div>
+        <div class="panel kpi todo"><div class="ic"><i class="fa-regular fa-clock"></i></div><b>{{ s.count.todo }}</b><span>ยังไม่เริ่ม</span></div>
+        <div class="panel period">
+          <h3><i class="fa-regular fa-calendar h"></i> ระยะเวลาโครงงาน</h3>
+          <div class="dates">
+            <span>เริ่ม<b class="dd" data-d="{{ s.start }}"></b></span>
+            <span style="text-align:right">สิ้นสุด<b class="dd" data-d="{{ s.end }}"></b></span>
+          </div>
+          <div class="bar"><div class="fill soft" data-pct="{{ s.time_pct }}"></div></div>
+          <div class="left">ผ่านไปแล้ว {{ s.time_pct }}% · เหลืออีก <b>{{ s.days_left }}</b> วัน</div>
+        </div>
+      </div>
+
+      <!-- Gantt -->
+      <div class="panel white" id="gantt" style="margin-top:18px">
+        <h3><i class="fa-solid fa-chart-gantt h"></i> Gantt Chart รายสัปดาห์ · PelNavPlan + I-New Gen Award 2027
+          <span class="gantt-tools">
+            <span class="legend"><i style="background:linear-gradient(90deg,#0ea5b7,#3b82f6)"></i>เสร็จแล้ว</span>
+            <span class="legend"><i style="background:var(--amber)"></i>กำลังทำ (สีเข้ม = ส่วนที่ทำแล้ว)</span>
+            <span class="legend"><i style="background:#dfe6ee"></i>ยังไม่เริ่ม</span>
+            <span class="legend"><i style="background:#e25b5b;width:10px;height:10px;border-radius:2px;transform:rotate(45deg)"></i>กำหนดส่ง/วันสำคัญ</span>
+            <span class="legend"><i style="background:#e25b5b;width:3px"></i>วันนี้</span>
+          </span>
+        </h3>
+        <div class="gantt">
+          <div class="g-names" id="gNames"><div class="g-head">งาน / ส่วนของโครงงาน</div></div>
+          <div class="g-scroll"><div class="g-inner" id="gInner"></div></div>
+        </div>
+        <div class="detail" id="gDetail"></div>
+        <p class="hint"><i class="fa-regular fa-hand-pointer"></i> กดที่แท่งหรือชื่องานเพื่อดูรายละเอียด · <span class="note-est">แผนตามไฟล์ PelNavPlan_Gantt_Checklist · แก้ได้ใน web_project.py</span></p>
+      </div>
+
+      <!-- Phases / Team / Models -->
+      <div class="grid g-3" id="parts">
+        <div class="panel">
+          <h3><i class="fa-solid fa-layer-group h"></i> ความคืบหน้าแต่ละส่วน</h3>
+          {% for g in s.groups %}
+          <div class="phase">
+            <div class="row"><span>{{ g.name }}<br><small class="dr" data-start="{{ g.start }}" data-end="{{ g.end }}"></small></span><b>{{ g.pct }}%</b></div>
+            <div class="bar"><div class="fill" data-pct="{{ g.pct }}"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="panel">
+          <h3><i class="fa-solid fa-user-group h"></i> ทีมนักศึกษา</h3>
+          {% for m in s.members %}
+          <div class="member">
+            <img src="{{ img(photos[m.id]) }}" alt="">
+            <div class="body">
+              <h4>{{ m.name }}</h4><p>{{ m.role }}</p>
+              <div class="bar"><div class="fill" data-pct="{{ m.pct }}"></div></div>
+            </div>
+            <span class="pc">{{ m.pct }}%</span>
+          </div>
+          {% endfor %}
+          <div class="data-list">
+            {% for d in p.data %}<div><i class="{{ d.icon }}"></i>{{ d.label }}<b>{{ d.value }}</b></div>{% endfor %}
+          </div>
+        </div>
+        <div class="panel">
+          <h3><i class="fa-solid fa-microchip h"></i> สถานะโมเดล Registration</h3>
+          <div class="models">
+            {% for md in p.models %}
+            <div class="model"><span class="code">{{ md.code }}</span><span class="pill {{ md.status }}">{{ status_th[md.status] }}</span><p>{{ md.note }}</p></div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Task table -->
+      <div class="panel" id="tasks" style="margin-top:18px">
+        <h3><i class="fa-solid fa-list-check h"></i> รายการงานทั้งหมด
+          <span class="filters" id="filters">
+            <button class="chip active" data-owner="all">ทุกคน</button>
+            <button class="chip" data-owner="w">{{ owner_name['w'] }}</button>
+            <button class="chip" data-owner="t">{{ owner_name['t'] }}</button>
+            <button class="chip" data-owner="team">ทีม/หมอ</button>
+            <span class="sep"></span>
+            <button class="chip active" data-status="all">ทุกสถานะ</button>
+            <button class="chip" data-status="done">เสร็จ</button>
+            <button class="chip" data-status="doing">กำลังทำ</button>
+            <button class="chip" data-status="todo">ยังไม่เริ่ม</button>
+          </span>
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>งาน</th><th>ส่วน</th><th>ผู้รับผิดชอบ</th><th>เริ่ม</th><th>สิ้นสุด</th><th>ระยะเวลา</th><th>สถานะ</th><th>ความคืบหน้า</th></tr></thead>
+            <tbody>
+              {% for t in tasks %}
+              <tr data-owner="{{ t.owner }}" data-status="{{ t.status }}" data-i="{{ loop.index0 }}">
+                <td>{{ t.title }}</td>
+                <td class="nowrap" style="color:var(--muted)">{{ t.group }}</td>
+                <td><span class="owner">{{ owner_name[t.owner] }}</span></td>
+                <td class="nowrap dd" data-d="{{ t.start }}"></td>
+                <td class="nowrap dd" data-d="{{ t.end }}"></td>
+                <td class="nowrap dur" data-s="{{ t.start }}" data-e="{{ t.end }}"></td>
+                <td><span class="pill {{ t.status }}">{{ status_th[t.status] }}</span></td>
+                <td><div class="mini"><div class="bar"><div class="fill" data-pct="{{ t.pct }}"></div></div><span>{{ t.pct }}%</span></div></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="foot">อัปเดตล่าสุด {{ p.updated }} · <a href="{{ url_for('home') }}">← กลับหน้าโปรเจค</a></p>
+    </div>
+  </div>
+
+  <div class="g-tip" id="gTip"></div>
+
+  <script>
+    window.PNP = {
+      tasks: {{ tasks | tojson }},
+      groups: {{ s.groups | map(attribute='name') | list | tojson }},
+      groupPct: {{ s.groups | map(attribute='pct') | list | tojson }},
+      start: "{{ s.start }}", end: "{{ s.end }}", today: "{{ s.today }}",
+      owners: {{ owner_name | tojson }},
+      statusTh: {{ status_th | tojson }},
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

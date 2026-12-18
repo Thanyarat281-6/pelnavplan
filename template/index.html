@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ p.name }} | {{ p.title_en }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+</head>
+<body>
+  {% set status_th = {'done': 'เสร็จแล้ว', 'doing': 'กำลังทำ', 'todo': 'ยังไม่เริ่ม'} %}
+  {% macro img(f) %}{{ url_for('static', filename='img/web/' ~ f) }}{% endmacro %}
+
+  <!-- ===== Nav ===== -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand"><i class="fa-solid fa-bone"></i> <span>Pel<b>Nav</b>Plan</span></a>
+      <div class="nav-links">
+        <a href="#team">Team</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#progress">Progress</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#achievements">Achievements</a>
+      </div>
+      <a class="btn" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-gantt"></i> Dashboard</a>
+    </div>
+  </nav>
+
+  <!-- พื้นหลังวงกลมเบลอ (แบบเดิม) -->
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0ea5b7"/><stop offset="100%" stop-color="#4f6bed"/></linearGradient>
+  </defs></svg>
+
+  <!-- ===== 1. Hero: ชื่อโปรเจค ===== -->
+  <header class="hero" id="top">
+    <span class="pill">PROJECT {{ p.name | upper }}</span>
+    <h1 class="grad-text">{{ p.name }}</h1>
+    <p class="th">{{ p.title_th }}</p>
+    <p class="en">{{ p.title_en }}</p>
+    <div class="org">
+      <span><i class="fa-solid fa-building-columns"></i> {{ p.org }}</span>
+      <span><i class="fa-solid fa-hospital"></i> ร่วมกับ{{ p.partner }}</span>
+    </div>
+    <div class="hero-actions">
+      <a class="btn" href="#workflow"><i class="fa-solid fa-diagram-project"></i> ดู Workflow</a>
+      <a class="btn ghost" href="#achievements"><i class="fa-solid fa-trophy"></i> ผลงาน</a>
+      <a class="btn ghost" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-gantt"></i> Dashboard</a>
+    </div>
+    <div class="hero-stats">
+      <div class="card hero-stat"><div class="ic"><i class="fa-solid fa-chart-pie"></i></div>
+        <div><b>{{ s.overall }}%</b><span>ความคืบหน้ารวม</span></div></div>
+      {% for d in p.data[:2] %}
+      <div class="card hero-stat"><div class="ic"><i class="{{ d.icon }}"></i></div>
+        <div><b>{{ d.value }}</b><span>{{ d.label }}</span></div></div>
+      {% endfor %}
+      <div class="card hero-stat"><div class="ic"><i class="fa-solid fa-trophy"></i></div>
+        <div><b>{{ sc.achievements | length }} เวที</b><span>ผลงานการแข่งขัน</span></div></div>
+    </div>
+    <a href="#team" class="scroll-down" aria-label="เลื่อนลง"><i class="fa-solid fa-chevron-down"></i></a>
+  </header>
+
+  <main>
+    <!-- ===== 2. Team (ต่อจากชื่อโปรเจค) ===== -->
+    <section id="team" class="reveal">
+      <div class="section-head"><span class="kicker">Our Team</span><h2>Team Members</h2></div>
+      <div class="team">
+        {% for m in sc.team %}
+        <div class="card member">
+          <div class="photo"><img src="{{ img(m.photo) }}" alt="{{ m.name }}" loading="lazy"></div>
+          <span class="role {% if m.role != 'Student' %}adv{% endif %}">{{ m.role }}</span>
+          <h4>{{ m.name }}</h4>
+          <p>{{ m.duty }}</p>
+          {% if m.github %}<a class="gh" href="{{ m.github }}" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ===== 3. Abstract + ลิงก์ ===== -->
+    <section id="abstract" class="reveal">
+      <div class="card abstract">
+        <h3><i class="fa-solid fa-quote-left"></i> Abstract</h3>
+        <p class="abs-text clamp" id="absText">{{ sc.abstract }}</p>
+        <button class="link-btn" id="absToggle">อ่านต่อ <i class="fa-solid fa-angle-down"></i></button>
+        <div class="keywords"><b>Keywords:</b>{% for k in sc.keywords %}<span class="kw">{{ k }}</span>{% endfor %}</div>
+      </div>
+      <div class="links">
+        {% for l in sc.links %}
+        <a class="card link-card {% if l.url == '#' %}soon{% endif %}" href="{{ l.url }}">
+          <div class="ic"><i class="{{ l.icon }}"></i></div>
+          <div><h4>{{ l.title }}</h4><p>{{ l.desc }}</p></div>
+          {% if l.url == '#' %}<span class="soon-tag">เร็ว ๆ นี้</span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ===== 4. Progress (สรุปย่อ) ===== -->
+    <section id="progress" class="reveal">
+      <div class="section-head"><span class="kicker">Progress</span><h2>Project Progress</h2>
+        <p>{{ p.phase }} · อัปเดต {{ p.updated }}</p></div>
+      <div class="progress-grid">
+        <div class="card ring-card">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120" class="ring">
+              <circle class="ring-bg" cx="60" cy="60" r="52"/>
+              <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" data-pct="{{ s.overall }}"/>
+            </svg>
+            <div class="ring-label"><span class="num"><span id="ringNum">0</span>%</span><small>ความคืบหน้ารวม</small></div>
+          </div>
+          <div class="mini-stats">
+            <div><b class="c-done">{{ s.count.done }}</b><span>เสร็จ</span></div>
+            <div><b class="c-doing">{{ s.count.doing }}</b><span>กำลังทำ</span></div>
+            <div><b class="c-todo">{{ s.count.todo }}</b><span>ยังไม่เริ่ม</span></div>
+          </div>
+        </div>
+        <div class="card phases">
+          {% for g in s.groups %}
+          <div class="phase">
+            <div class="row"><span>{{ g.name }} <small class="d" data-start="{{ g.start }}" data-end="{{ g.end }}"></small></span><b>{{ g.pct }}%</b></div>
+            <div class="bar"><div class="fill {% if g.pct == 100 %}full{% endif %}" data-pct="{{ g.pct }}"></div></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="center"><a class="btn" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-gantt"></i> เปิด Dashboard + Gantt chart</a></div>
+    </section>
+
+    <!-- ===== 5. Workflow ===== -->
+    <section id="workflow" class="reveal">
+      <div class="section-head"><span class="kicker">Workflow</span><h2>ขั้นตอนการทำงาน</h2>
+        <p>กดที่แต่ละขั้นเพื่อเปิดดูรายละเอียด</p></div>
+      <div class="flow">
+        {% for w in wf %}
+        <a class="card step {{ w.status }}" href="{{ url_for('workflow_step', n=loop.index) }}">
+          <span class="num">0{{ loop.index }}</span>
+          <div class="ic"><i class="{{ w.icon }}"></i></div>
+          <h4>{{ w.title }}</h4>
+          <p class="th">{{ w.title_th }}</p>
+          <span class="status {{ w.status }}">{{ status_th[w.status] }}</span>
+          <span class="more">ดูรายละเอียด <i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- ===== 6. Activities & Achievements ===== -->
+    <section id="achievements" class="reveal">
+      <div class="section-head"><span class="kicker">Activities &amp; Achievements</span><h2>ผลงานและกิจกรรม</h2>
+        <p>กดที่การ์ดเพื่อดูรูปและรายละเอียดการแข่งขัน</p></div>
+      <div class="ach-grid">
+        {% for a in sc.achievements %}
+        <button class="card ach {{ a.tier }}" data-ach="{{ loop.index0 }}">
+          <div class="cover">
+            <img src="{{ img(a.photos[0]) }}" alt="{{ a.title }}" loading="lazy"{% if a.cover_pos %} style="object-position: {{ a.cover_pos }}"{% endif %}>
+            <span class="medal"><i class="fa-solid fa-medal"></i>{{ a.award }}</span>
+            <span class="count"><i class="fa-regular fa-images"></i> {{ a.photos | length }}</span>
+          </div>
+          <div class="body">
+            <h4>{{ a.title }}</h4>
+            <div class="meta">
+              <span><i class="fa-regular fa-calendar"></i> {% if 'รอข้อมูล' in a.date %}<span class="todo-mark">{{ a.date }}</span>{% else %}{{ a.date }}{% endif %}</span>
+              <span><i class="fa-solid fa-location-dot"></i> {% if 'รอข้อมูล' in a.venue %}<span class="todo-mark">{{ a.venue }}</span>{% else %}{{ a.venue }}{% endif %}</span>
+              <span><i class="fa-solid fa-layer-group"></i> {{ a.level }}</span>
+            </div>
+            <div class="prize"><b><i class="fa-solid fa-sack-dollar"></i> {{ a.prize }}</b><span>ดูรายละเอียด →</span></div>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="acts">
+        {% for a in sc.activities %}
+        <div class="card act {% if a.photo %}clickable{% endif %}" {% if a.photo %}data-photo="{{ img(a.photo) }}" data-title="{{ a.title }}" data-sub="{{ a.sub }}"{% endif %}>
+          {% if a.photo %}<div class="ph"><img src="{{ img(a.photo) }}" alt="{{ a.title }}" loading="lazy"></div>
+          {% else %}<div class="ic"><i class="{{ a.icon }}"></i></div>{% endif %}
+          <h5>{{ a.title }}</h5>
+          <p>{{ a.sub }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 Project {{ p.name }} · สาขาวิชาสถิติและวิทยาการข้อมูล คณะวิทยาศาสตร์ มหาวิทยาลัยขอนแก่น
+    <br><a href="{{ url_for('dashboard') }}">Dashboard</a> · <a href="{{ url_for('api') }}">JSON API</a>
+  </footer>
+
+  <!-- Modal รายละเอียดการแข่งขัน -->
+  <div class="modal" id="achModal" aria-hidden="true">
+    <div class="modal-box" style="position:relative">
+      <button class="modal-close" id="achClose" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button>
+      <div class="gallery">
+        <div class="main"><img id="galMain" src="" alt=""></div>
+        <button class="gal-btn prev" id="galPrev" aria-label="รูปก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="gal-btn next" id="galNext" aria-label="รูปถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="thumbs" id="galThumbs"></div>
+      </div>
+      <div class="modal-info" id="achInfo"></div>
+    </div>
+  </div>
+
+  <button class="to-top" id="toTop" aria-label="กลับด้านบน"><i class="fa-solid fa-arrow-up"></i></button>
+
+  <script>
+    window.ACH = {{ sc.achievements | tojson }};
+    window.IMG_BASE = "{{ url_for('static', filename='img/web/') }}";
+  </script>
+  <script src="{{ url_for('static', filename='js/site.js') }}"></script>
+</body>
+</html>

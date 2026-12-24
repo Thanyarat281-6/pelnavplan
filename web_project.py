@@ -6,7 +6,7 @@
 #  โครงหน้าเว็บ (Layout)
 #  ─ หน้าแรก "/"  ────────────────────────────────────────────────
 #    1. Hero         ชื่อโปรเจค PelNavPlan + ชื่อไทย/อังกฤษ + หน่วยงาน
-#    2. Team         สมาชิก 4 คน (นักศึกษา 2 + อาจารย์ที่ปรึกษา 2)
+#    2. Team         สมาชิก 4 คน (นักศึกษา 2 + อาจารย์ที่ปรึกษา 2) + คลิปนำเสนอผลงาน
 #    3. Abstract     บทคัดย่อ + คำสำคัญ
 #    4. Progress     สรุปความคืบหน้าแบบย่อ + ปุ่มไปหน้า Dashboard
 #    5. Workflow     6 ขั้นตอน กดแต่ละขั้นเพื่อเปิดหน้ารายละเอียด
@@ -38,7 +38,7 @@ PROJECT = {
     "title_en": "AI for Precision Pelvic Surgical Navigation and Planning System",
     "org": "สาขาวิชาสถิติและวิทยาการข้อมูล คณะวิทยาศาสตร์ มหาวิทยาลัยขอนแก่น",
     "partner": "โรงพยาบาลขอนแก่น",
-    "updated": "18 ธ.ค. 2569",
+    "updated": "24 ธ.ค. 2569",
     # "today": "2026-12-18",   # ใส่ถ้าต้องการล็อกเส้น "วันนี้" ใน Gantt (ไม่ใส่ = ใช้วันที่จริงของเครื่อง)
     "phase": "โปรเจค 2 + ประกวด I-New Gen Award 2027 (วช.)",
     "members": [
@@ -163,20 +163,30 @@ SHOWCASE = {
                  "Deep Learning", "TRE", "Keypoint"],
     # TODO: ใส่ลิงก์จริง (ปล่อย "#" ไว้ = ยังไม่มี)
     "links": [
-        {"icon": "fa-solid fa-file-lines", "title": "Report", "desc": "เล่มรายงานโครงงานฉบับเต็ม", "url": "#"},
+        {"icon": "fa-solid fa-file-lines", "title": "Project 1 Report", "desc": "รายงานโปรเจค 1 (เค้าโครงฉบับแก้ไข 2569)",
+         "url": "https://drive.google.com/file/d/1T1wTjp43NnPQK-3CEy9P0sBiStLq1gYu/view?usp=sharing"},
+        {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "desc": "เอกสารรับรองจริยธรรมการวิจัย KEXP69068",
+         "url": "https://drive.google.com/file/d/1BXw1M-prl5sXaMGKOrCXR5PNSsQMAP8d/view?usp=sharing"},
         {"icon": "fa-solid fa-crosshairs", "title": "Keypoint Marking Web", "desc": "เว็บให้แพทย์มาร์กจุดวัด TRE", "url": "#"},
         {"icon": "fa-brands fa-github", "title": "Source Code", "desc": "โค้ดของโปรเจคบน GitHub", "url": "#"},
         {"icon": "fa-solid fa-chart-line", "title": "Progress Dashboard", "desc": "ดูความคืบหน้าและ Gantt chart", "url": "/dashboard"},
     ],
-    # photo: ไฟล์อยู่ที่ static/img/web/
+    # คลิปนำเสนอผลงาน: youtube = รหัสวิดีโอ (ส่วนหลัง youtu.be/)
+    "video": {"youtube": "MwRgXxjiHhk", "title": "คลิปนำเสนอผลงาน PelNavPlan"},
+    # photo: ไฟล์อยู่ที่ static/img/web/   link: ลิงก์ GitHub/เว็บไซต์ (None = ยังไม่มี)
+    # photo_pos: ตำแหน่งครอปรูปในวงกลม (ใส่เฉพาะรูปที่ใบหน้าไม่อยู่ช่วงบน)
     "team": [
-        {"role": "Student", "name": "นายวิศรุต แสนบึง", "photo": "m_witsarut.jpg", "github": "#",
+        {"role": "Student", "name_en": "Mr. Witsarut Sanbueng", "name": "นายวิศรุต แสนบึง", "photo": "m_witsarut.jpg",
+         "link": "https://github.com/1witsarut?tab=repositories", "link_icon": "fa-brands fa-github", "link_text": "GitHub",
          "duty": "Data Cleaning · Data Preparation · Keypoint Web"},
-        {"role": "Student", "name": "นางสาวธัญยรัตน์ สักการี", "photo": "m_thanyarat.jpg", "github": "#",
+        {"role": "Student", "name_en": "Miss Thanyarat Sakkaree", "name": "นางสาวธัญยรัตน์ สักการี", "photo": "m_thanyarat.jpg", "photo_pos": "center 52%",
+         "link": "https://github.com/Thanyarat281-6", "link_icon": "fa-brands fa-github", "link_text": "GitHub",
          "duty": "Data Cleaning · Data Preparation · Modeling"},
-        {"role": "Project Advisor", "name": "รศ.ดร.ธนพงศ์ อินทระ", "photo": "m_thanapong.jpg", "github": None,
+        {"role": "Project Advisor", "name_en": "Thanapong Intharah, Ph.D.", "name": "รศ.ดร.ธนพงศ์ อินทระ", "photo": "m_thanapong.jpg",
+         "link": "https://vi-lab-th.github.io/", "link_icon": "fa-solid fa-globe", "link_text": "VI Lab",
          "duty": "อาจารย์ที่ปรึกษา · สาขาวิชาสถิติและวิทยาการข้อมูล มข."},
-        {"role": "Co-Advisor", "name": "ผศ.พิเศษ นพ.วันจักร พงษ์สมัครไทย", "photo": "m_wanjak.jpg", "github": None,
+        {"role": "Co-Advisor", "name_en": "Adj. Asst. Prof. Wanjak Pongsamakthai, MD", "name": "ผศ.พิเศษ นพ.วันจักร พงษ์สมัครไทย", "photo": "m_wanjak.jpg",
+         "link": None,
          "duty": "แพทย์ที่ปรึกษาร่วม · โรงพยาบาลขอนแก่น"},
     ],
     # workflow 6 ขั้นเดิม + รายละเอียดสำหรับหน้า detail (งานที่เกี่ยวข้องดึงจาก PROJECT["tasks"] ที่มี step ตรงกัน)
@@ -215,8 +225,16 @@ SHOWCASE = {
          "tools": ["Python", "SciPy / statsmodels"], "output": "ตารางเปรียบเทียบความแม่นยำและข้อสรุป"},
     ],
     # ผลงานการแข่งขัน: รายละเอียดอ่านจากป้ายรางวัลในรูป
-    # TODO: เติมช่องที่เขียนว่า "รอข้อมูล" และแก้ desc ให้ตรงเรื่องจริง
+    # poster: ไฟล์โปสเตอร์ย่อขนาดสำหรับเว็บ (ต้นฉบับ Info_*.png ใหญ่เกินไป ไม่ขึ้น GitHub)
+    # prize: None = ยังไม่มีเงินรางวัล   organizer_url: ลิงก์ผู้จัด (ไม่ใส่ก็ได้)
     "achievements": [
+        {"title": "Thailand New Gen Inventors Award 2027",
+         "award": "ผ่านเข้าสู่รอบตัดสิน", "prize": None, "level": "รอบตัดสิน",
+         "category": "Thailand New Gen Inventors Award 2027 (I-New Gen Award 2027) กลุ่มเรื่องสุขภาพและการแพทย์",
+         "date": "2–6 กุมภาพันธ์ 2570", "venue": "ศูนย์นิทรรศการและการประชุมไบเทค บางนา กรุงเทพฯ",
+         "organizer": "สำนักงานการวิจัยแห่งชาติ (วช.)",
+         "desc": "ผ่านรอบคัดเลือกแล้ว โดยมีมติให้นำผลงาน PelNavPlan เข้าร่วมประกวดในรอบตัดสิน ระหว่างวันที่ 2–6 กุมภาพันธ์ 2570",
+         "photos": [], "poster": "poster_inewgen.jpg", "tier": "teal", "cover_pos": "center 9%"},
         {"title": "KU MedAI Innovation Challenge 2026",
          "award": "รางวัลรองชนะเลิศอันดับ 2", "prize": "3,000 บาท", "level": "ระดับปริญญาตรี",
          "category": "การแข่งขันนำเสนอผลงาน", "date": "7 มีนาคม 2569",
@@ -227,18 +245,19 @@ SHOWCASE = {
         {"title": "STI Inventions Contest 2026",
          "award": "รางวัลชมเชย", "prize": "5,000 บาท", "level": "ระดับภูมิภาค ภาคตะวันออกเฉียงเหนือ",
          "category": "การประกวดสิ่งประดิษฐ์คิดค้นทางวิทยาศาสตร์ เทคโนโลยีและนวัตกรรม ระดับอาชีวศึกษาและอุดมศึกษา ประจำปี 2569",
-         "date": "18 สิงหาคม 2569", "venue": "รอข้อมูลสถานที่จัดงาน",
-         "organizer": "รอข้อมูลผู้จัดงาน",  # TODO: ใส่ชื่อหน่วยงานผู้จัด
+         "date": "18 สิงหาคม 2569", "venue": "Central Khonkaen Campus",
+         "organizer": "สำนักงานปลัดกระทรวงการอุดมศึกษา วิทยาศาสตร์ วิจัยและนวัตกรรม (สป.อว.) โดย กองส่งเสริมและประสานเพื่อประโยชน์ทางวิทยาศาสตร์ วิจัยและนวัตกรรม (กปว.)",
+         "organizer_url": "https://www.ops.go.th/",
          "desc": "นำเสนอต้นแบบ PelNavPlan ต่อคณะกรรมการ พร้อมจัดบูธสาธิตระบบ ได้รับรางวัลชมเชยระดับภาคตะวันออกเฉียงเหนือ",
-         "photos": ["sti_award.jpg", "sti_booth.jpg", "sti_pitch.jpg", "sti_team.jpg"], "tier": "bronze"},
+         "photos": ["sti_award.jpg", "sti_booth.jpg", "sti_pitch.jpg", "sti_team.jpg"], "poster": "poster_sti.jpg", "tier": "bronze"},
         {"title": "The 28th National Software Contest (NSC 2026)",
          "award": "ผ่านการคัดเลือกรอบภาคตะวันออกเฉียงเหนือ",   # TODO: ยืนยันผลรางวัล/ประเภททุน
          "prize": "2,000 บาท", "level": "รอบภาคตะวันออกเฉียงเหนือ",
          "category": "การแข่งขันพัฒนาโปรแกรมคอมพิวเตอร์แห่งประเทศไทย ครั้งที่ 28",
-         "date": "รอข้อมูลวันที่", "venue": "อุทยานวิทยาศาสตร์ภูมิภาค ภาคตะวันออกเฉียงเหนือ 1",
+         "date": "5 สิงหาคม 2569", "venue": "อุทยานวิทยาศาสตร์ภูมิภาค ภาคตะวันออกเฉียงเหนือ 1",
          "organizer": "สำนักงานพัฒนาวิทยาศาสตร์และเทคโนโลยีแห่งชาติ (สวทช.)",
          "desc": "ร่วมแข่งขันรอบภาคตะวันออกเฉียงเหนือ พร้อมสาธิตระบบ PelNavPlan บนบูธ",
-         "photos": ["nsc_award.jpg", "nsc_booth.jpg"], "tier": "teal", "cover_pos": "center 70%"},
+         "photos": ["nsc_award.jpg", "nsc_booth.jpg"], "poster": "poster_nsc.jpg", "tier": "teal", "cover_pos": "center 70%"},
     ],
     "activities": [
         {"icon": "fa-solid fa-people-group", "title": "รวมตัวทีมครั้งแรก", "sub": "ประชุมทีมกับอาจารย์ที่ปรึกษาและแพทย์", "photo": "first_meeting.jpg"},

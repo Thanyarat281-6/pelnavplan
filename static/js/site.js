@@ -80,7 +80,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $$(".ach").forEach((card) => card.addEventListener("click", () => {
     const a = window.ACH[Number(card.dataset.ach)];
-    openModal(a.photos.map((p) => window.IMG_BASE + p), `
+    const pics = a.poster ? [...a.photos, a.poster] : a.photos;
+    const org = a.organizer_url ? `<a href="${esc(a.organizer_url)}" target="_blank" rel="noopener">${esc(a.organizer)}</a>` : mark(a.organizer);
+    openModal(pics.map((p) => window.IMG_BASE + p), `
       <span class="award-badge"><i class="fa-solid fa-medal"></i>${esc(a.award)}</span>
       <h3>${esc(a.title)}</h3>
       <p>${esc(a.desc)}</p>
@@ -89,9 +91,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <div><i class="fa-solid fa-layer-group"></i><span><b>ระดับ</b>${esc(a.level)}</span></div>
         <div><i class="fa-regular fa-calendar"></i><span><b>วันที่</b>${mark(a.date)}</span></div>
         <div><i class="fa-solid fa-location-dot"></i><span><b>สถานที่</b>${mark(a.venue)}</span></div>
-        <div><i class="fa-solid fa-building"></i><span><b>ผู้จัด</b>${mark(a.organizer)}</span></div>
-        <div><i class="fa-solid fa-sack-dollar"></i><span><b>เงินรางวัล</b>${esc(a.prize)}</span></div>
-      </div>`);
+        <div><i class="fa-solid fa-building"></i><span><b>ผู้จัด</b>${org}</span></div>
+        ${a.prize ? `<div><i class="fa-solid fa-sack-dollar"></i><span><b>เงินรางวัล</b>${esc(a.prize)}</span></div>` : ""}
+      </div>
+      ${a.poster ? `<a class="btn poster-btn" href="${window.IMG_BASE + esc(a.poster)}" target="_blank" rel="noopener"><i class="fa-regular fa-image"></i> เปิดโปสเตอร์ขนาดเต็ม</a>` : ""}`);
   }));
   $$(".act.clickable").forEach((c) => c.addEventListener("click", () =>
     openModal([c.dataset.photo], `<h3>${esc(c.dataset.title)}</h3><p>${esc(c.dataset.sub)}</p>`)));

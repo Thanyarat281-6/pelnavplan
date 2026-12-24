@@ -19,6 +19,7 @@
       <a href="#top" class="brand"><i class="fa-solid fa-bone"></i> <span>Pel<b>Nav</b>Plan</span></a>
       <div class="nav-links">
         <a href="#team">Team</a>
+        <a href="#video">Video</a>
         <a href="#abstract">Abstract</a>
         <a href="#progress">Progress</a>
         <a href="#workflow">Workflow</a>
@@ -69,14 +70,27 @@
       <div class="team">
         {% for m in sc.team %}
         <div class="card member">
-          <div class="photo"><img src="{{ img(m.photo) }}" alt="{{ m.name }}" loading="lazy"></div>
-          <span class="role {% if m.role != 'Student' %}adv{% endif %}">{{ m.role }}</span>
-          <h4>{{ m.name }}</h4>
-          <p>{{ m.duty }}</p>
-          {% if m.github %}<a class="gh" href="{{ m.github }}" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>{% endif %}
+          <div class="photo"><img src="{{ img(m.photo) }}" alt="{{ m.name }}" loading="lazy"{% if m.photo_pos %} style="object-position: {{ m.photo_pos }}"{% endif %}></div>
+          <div class="info">
+            <span class="role {% if m.role != 'Student' %}adv{% endif %}">{{ m.role }}</span>
+            <h4 class="name-en" lang="en">{{ m.name_en }}</h4>
+            <p class="name-th">{{ m.name }}</p>
+            <p>{{ m.duty }}</p>
+            {% if m.link %}<a class="gh" href="{{ m.link }}" target="_blank" rel="noopener" aria-label="{{ m.link_text }} ของ {{ m.name_en }}"><i class="{{ m.link_icon }}"></i> {{ m.link_text }}</a>{% endif %}
+          </div>
         </div>
         {% endfor %}
       </div>
+    </section>
+
+    <!-- ===== คลิปนำเสนอผลงาน ===== -->
+    <section id="video" class="reveal">
+      <div class="section-head"><span class="kicker">Presentation</span><h2>คลิปนำเสนอผลงาน</h2></div>
+      <div class="card video-card">
+        <iframe src="https://www.youtube.com/embed/{{ sc.video.youtube }}" title="{{ sc.video.title }}" loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+      <div class="center"><a class="link-btn" href="https://youtu.be/{{ sc.video.youtube }}" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> เปิดดูบน YouTube</a></div>
     </section>
 
     <!-- ===== 3. Abstract + ลิงก์ ===== -->
@@ -89,7 +103,7 @@
       </div>
       <div class="links">
         {% for l in sc.links %}
-        <a class="card link-card {% if l.url == '#' %}soon{% endif %}" href="{{ l.url }}">
+        <a class="card link-card {% if l.url == '#' %}soon{% endif %}" href="{{ l.url }}"{% if l.url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>
           <div class="ic"><i class="{{ l.icon }}"></i></div>
           <div><h4>{{ l.title }}</h4><p>{{ l.desc }}</p></div>
           {% if l.url == '#' %}<span class="soon-tag">เร็ว ๆ นี้</span>{% endif %}
@@ -153,11 +167,12 @@
         <p>กดที่การ์ดเพื่อดูรูปและรายละเอียดการแข่งขัน</p></div>
       <div class="ach-grid">
         {% for a in sc.achievements %}
+        {% set pics = a.photos + ([a.poster] if a.poster else []) %}
         <button class="card ach {{ a.tier }}" data-ach="{{ loop.index0 }}">
           <div class="cover">
-            <img src="{{ img(a.photos[0]) }}" alt="{{ a.title }}" loading="lazy"{% if a.cover_pos %} style="object-position: {{ a.cover_pos }}"{% endif %}>
+            <img src="{{ img(pics[0]) }}" alt="{{ a.title }}" loading="lazy"{% if a.cover_pos %} style="object-position: {{ a.cover_pos }}"{% endif %}>
             <span class="medal"><i class="fa-solid fa-medal"></i>{{ a.award }}</span>
-            <span class="count"><i class="fa-regular fa-images"></i> {{ a.photos | length }}</span>
+            <span class="count"><i class="fa-regular fa-images"></i> {{ pics | length }}</span>
           </div>
           <div class="body">
             <h4>{{ a.title }}</h4>
@@ -166,7 +181,7 @@
               <span><i class="fa-solid fa-location-dot"></i> {% if 'รอข้อมูล' in a.venue %}<span class="todo-mark">{{ a.venue }}</span>{% else %}{{ a.venue }}{% endif %}</span>
               <span><i class="fa-solid fa-layer-group"></i> {{ a.level }}</span>
             </div>
-            <div class="prize"><b><i class="fa-solid fa-sack-dollar"></i> {{ a.prize }}</b><span>ดูรายละเอียด →</span></div>
+            <div class="prize"><b>{% if a.prize %}<i class="fa-solid fa-sack-dollar"></i> {{ a.prize }}{% else %}<i class="fa-solid fa-flag-checkered"></i> เตรียมประกวดรอบตัดสิน{% endif %}</b><span>ดูรายละเอียด →</span></div>
           </div>
         </button>
         {% endfor %}

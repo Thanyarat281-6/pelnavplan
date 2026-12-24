@@ -8,3 +8,5 @@ static/img/*.jpg
 static/img/*.JPG
 static/img/*.jpeg
 static/img/*.png
+# โปสเตอร์ต้นฉบับ (8–62 MB) เว็บใช้ poster_*.jpg ที่ย่อแล้ว
+static/img/web/Info_*.png

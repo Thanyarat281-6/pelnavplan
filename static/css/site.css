@@ -104,20 +104,30 @@ section { margin-top: 70px; }
 .card { background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); }
 
 /* ---------- team (รูปวงกลมขอบไล่สีแบบเดิม) ---------- */
-.team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
-.member { padding: 26px 16px 22px; text-align: center; transition: .3s; }
+.team { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.member { padding: 24px; display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 22px; align-items: center; transition: .3s; }
+.member .info { container-type: inline-size; }
 .member:hover { transform: translateY(-6px); box-shadow: var(--shadow-hover); }
-.member .photo { width: 150px; height: 150px; margin: 0 auto 16px; border-radius: 50%; padding: 5px; background: var(--grad);
+.member .photo { width: 140px; height: 140px; border-radius: 50%; padding: 5px; background: var(--grad);
   box-shadow: 0 12px 28px rgba(14,90,120,.2); transition: transform .35s; }
 .member:hover .photo { transform: scale(1.05) rotate(-3deg); }
 .member .photo img { width: 100%; height: 100%; border-radius: 50%; border: 4px solid #fff; object-fit: cover; object-position: center 18%; }
 .member .role { display: inline-block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 500;
   color: var(--teal); background: rgba(14,165,183,.1); padding: 2px 12px; border-radius: 99px; }
 .member .role.adv { color: var(--indigo); background: rgba(79,107,237,.1); }
-.member h4 { font-size: 1.08rem; font-weight: 500; margin: 10px 0 4px; line-height: 1.4; }
-.member p { color: var(--muted); font-size: .84rem; line-height: 1.5; }
-.member .gh { display: inline-block; margin-top: 8px; color: var(--ink); font-size: 1.2rem; }
+/* ชื่ออังกฤษเด่นกว่าไทย และแต่ละชื่ออยู่บรรทัดเดียวเสมอ (ขนาดปรับตามความกว้างการ์ด) */
+.member .name-en { font-size: min(1.3rem, 5cqi); font-weight: 600; margin: 10px 0 0; line-height: 1.4; white-space: nowrap; color: var(--ink); }
+.member .name-th { font-size: min(.95rem, 4.1cqi); white-space: nowrap; margin-bottom: 6px; }
+.member p { color: var(--muted); line-height: 1.5; }
+.member p:not(.name-th) { font-size: .84rem; }
+.member .gh { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--ink); font-size: .9rem; font-weight: 400; }
+.member .gh i { font-size: 1.2rem; }
 .member .gh:hover { color: var(--teal); }
+
+/* ---------- video ---------- */
+.video-card { max-width: 860px; margin: 0 auto; padding: 10px; }
+.video-card iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; border-radius: 14px; background: #0f1f1a; }
+.video-card + .center { margin-top: 12px; }
 
 /* ---------- abstract + links ---------- */
 .abstract { padding: 32px 38px; border-left: 5px solid var(--teal); }
@@ -129,8 +139,8 @@ section { margin-top: 70px; }
 .link-btn i { transition: .2s; } .link-btn.open i { transform: rotate(180deg); }
 .keywords { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .9rem; }
 .kw { background: rgba(14,165,183,.12); color: #0b7f8d; padding: 3px 12px; border-radius: 99px; font-size: .82rem; }
-.links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
-.link-card { position: relative; padding: 22px; display: flex; gap: 14px; align-items: center; transition: .25s; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 20px; }
+.link-card { position: relative; flex: 0 1 calc((100% - 32px) / 3); padding: 22px; display: flex; gap: 14px; align-items: center; transition: .25s; }
 .link-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
 .link-card .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--grad); color: #fff; font-size: 1.15rem; flex-shrink: 0; box-shadow: 0 6px 16px rgba(59,130,246,.25); }
 .link-card h4 { font-weight: 500; font-size: 1rem; color: var(--teal); }
@@ -181,7 +191,7 @@ section { margin-top: 70px; }
 .step .more i { transition: .2s; }
 
 /* ---------- achievements ---------- */
-.ach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.ach-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
 .ach { overflow: hidden; cursor: pointer; transition: .25s; display: flex; flex-direction: column; text-align: left; font: inherit; color: inherit; padding: 0; }
 .ach:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
 .ach .cover { position: relative; aspect-ratio: 16/10; overflow: hidden; }
@@ -232,6 +242,8 @@ section { margin-top: 70px; }
 .award-badge { display: inline-flex; gap: 8px; align-items: center; background: var(--green-soft); color: var(--green-dark); font: 500 .95rem "Kanit"; padding: 6px 14px; border-radius: 12px; width: fit-content; }
 .info-list { display: grid; gap: 8px; font-size: .9rem; }
 .info-list div { display: grid; grid-template-columns: 26px 1fr; }
+.info-list a { color: var(--green-dark); text-decoration: underline; }
+.poster-btn { width: fit-content; }
 .info-list i { color: var(--green); margin-top: 5px; }
 .info-list b { font-weight: 600; display: block; font-size: .78rem; color: var(--muted); }
 .modal-close { position: absolute; top: 18px; right: 18px; width: 40px; height: 40px; border-radius: 50%; border: 0;
@@ -282,9 +294,10 @@ footer a { color: var(--green); }
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
   .hero-stats { grid-template-columns: 1fr 1fr; }
-  .team, .links { grid-template-columns: repeat(2, 1fr); }
+  .member { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 14px; }
+  .member .info { width: 100%; }
+  .link-card { flex-basis: calc((100% - 16px) / 2); }
   .flow { grid-template-columns: repeat(3, 1fr); } .flow::before { display: none; }
-  .ach-grid { grid-template-columns: 1fr 1fr; }
   .acts { grid-template-columns: repeat(3, 1fr); }
   .progress-grid, .wf-grid { grid-template-columns: 1fr; }
   .modal-box { grid-template-columns: 1fr; }
@@ -292,7 +305,8 @@ footer a { color: var(--green); }
   .nav-links { display: none; }
 }
 @media (max-width: 600px) {
-  .team, .links, .ach-grid { grid-template-columns: 1fr; }
+  .team, .ach-grid { grid-template-columns: 1fr; }
+  .link-card { flex-basis: 100%; }
   .flow, .acts { grid-template-columns: 1fr 1fr; }
   .wf-head { grid-template-columns: 1fr; }
   .wf-dates { text-align: left; justify-items: start; }

@@ -188,7 +188,7 @@ SHOWCASE = {
     ],
     # รายการในแถวไอคอน About Project ที่ยังไม่มีหน้าให้เปิด (image: รูปใน static/img/web/)
     "no_link": [
-        {"image": "icon_pelnavplan.png", "title": "Web Deployment", "sub": "ติดตั้งเว็บมาร์กจุดบนเครื่องแล็บ เข้าผ่าน VPN มข."},
+        {"image": "icon_pelnavplan.png", "title": "Web Deployment", "sub": "ติดตั้งเว็บมาร์กจุดบนเครื่องแล็บ เข้าผ่าน VPN มข.", "tag": "กำลังพัฒนา"},
     ],
     # คลิปนำเสนอผลงาน: youtube = รหัสวิดีโอ (ส่วนหลัง youtu.be/)
     "video": {"youtube": "MwRgXxjiHhk", "title": "คลิปนำเสนอผลงาน PelNavPlan"},

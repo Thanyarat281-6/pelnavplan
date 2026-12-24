@@ -120,7 +120,7 @@
         {% for a in sc.no_link %}
         <div class="link-card static">
           <div class="ic"><img src="{{ img(a.image) }}" alt=""></div>
-          <div><h4>{{ a.title }}</h4><p>{{ a.sub }}</p></div>
+          <div><h4>{{ a.title }}</h4>{% if a.tag %}<span class="tag">{{ a.tag }}</span>{% endif %}<p>{{ a.sub }}</p></div>
         </div>
         {% endfor %}
       </div>

@@ -199,7 +199,7 @@ SHOWCASE = {
         {"role": "Student", "name_en": "Miss Thanyarat Sakkaree", "name": "นางสาวธัญยรัตน์ สักการี", "photo": "m_thanyarat.jpg", "photo_pos": "center 52%",
          "link": "https://github.com/Thanyarat281-6", "link_icon": "fa-brands fa-github", "link_text": "GitHub",
          "duty": "Data Cleaning · Data Preparation · Modeling"},
-        {"role": "Project Advisor", "name_en": "Thanapong Intharah, Ph.D.", "name": "รศ.ดร.ธนพงศ์ อินทระ", "photo": "m_thanapong_face.jpg",
+        {"role": "Project Advisor", "name_en": "Assoc. Prof. Thanapong Intharah, Ph.D.", "name": "รศ.ดร.ธนพงศ์ อินทระ", "photo": "m_thanapong_face.jpg",
          "link": "https://vi-lab-th.github.io/", "link_icon": "fa-solid fa-globe", "link_text": "VI Lab",
          "duty": "อาจารย์ที่ปรึกษา · สาขาวิชาสถิติและวิทยาการข้อมูล มข."},
         {"role": "Co-Advisor", "name_en": "Adj. Asst. Prof. Wanjak Pongsamakthai, MD", "name": "ผศ.พิเศษ นพ.วันจักร พงษ์สมัครไทย", "photo": "m_wanjak_face.jpg",

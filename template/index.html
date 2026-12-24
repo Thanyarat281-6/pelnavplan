@@ -43,8 +43,8 @@
     <p class="en" lang="en">{{ p.title_en }}</p>
     <p class="th">{{ p.title_th }}</p>
     <div class="org">
-      <span><i class="fa-solid fa-building-columns"></i> {{ p.org }} {% for f, alt in p.org_logos %}<img class="org-logo" src="{{ img(f) }}" alt="{{ alt }}" title="{{ alt }}">{% endfor %}</span>
-      <span><i class="fa-solid fa-hospital"></i> ร่วมกับ{{ p.partner }} {% for f, alt in p.partner_logos %}<img class="org-logo" src="{{ img(f) }}" alt="{{ alt }}" title="{{ alt }}">{% endfor %}</span>
+      <span><span><i class="fa-solid fa-building-columns"></i> {{ p.org }}</span><span class="logos">{% for f, alt in p.org_logos %}<img class="org-logo" src="{{ img(f) }}" alt="{{ alt }}" title="{{ alt }}">{% endfor %}</span></span>
+      <span><span><i class="fa-solid fa-hospital"></i> ร่วมกับ{{ p.partner }}</span><span class="logos">{% for f, alt in p.partner_logos %}<img class="org-logo" src="{{ img(f) }}" alt="{{ alt }}" title="{{ alt }}">{% endfor %}</span></span>
     </div>
     <div class="hero-actions">
       {% if sc.workflow %}<a class="btn" href="#workflow"><i class="fa-solid fa-diagram-project"></i> ดู Workflow</a>{% endif %}

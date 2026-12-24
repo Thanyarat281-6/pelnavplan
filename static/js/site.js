@@ -74,6 +74,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   $$(".link-card.soon").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
 
+  // ---- ภาพ Workflow เลื่อนซ้าย–ขวา ----
+  const flow = $("#flowPics"), dots = [...$$("[data-flow]")];
+  if (flow && dots.length) {
+    const step = () => flow.children[1].offsetLeft - flow.children[0].offsetLeft;
+    const at = () => Math.round(flow.scrollLeft / step());
+    const go = (i) => flow.scrollTo({ left: i * step(), behavior: "smooth" });
+    const sync = () => {
+      const i = at();
+      dots.forEach((d, k) => { d.classList.toggle("on", k === i); d.setAttribute("aria-current", k === i); });
+      $("#flowPrev").disabled = i <= 0;
+      $("#flowNext").disabled = i >= dots.length - 1;
+    };
+    $("#flowPrev").addEventListener("click", () => go(at() - 1));
+    $("#flowNext").addEventListener("click", () => go(at() + 1));
+    dots.forEach((d, k) => d.addEventListener("click", () => go(k)));
+    flow.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+  }
+
   // ---- Modal ผลงานการแข่งขัน (แกลเลอรีรูป + รายละเอียด) ----
   const modal = $("#achModal"), main = $("#galMain"), thumbs = $("#galThumbs"), info = $("#achInfo");
   let photos = [], idx = 0;

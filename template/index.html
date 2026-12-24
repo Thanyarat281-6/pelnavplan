@@ -21,8 +21,8 @@
       <div class="nav-links">
         <a href="#team">Team</a>
         <a href="#abstract">Abstract</a>
-        <a href="#progress">Progress</a>
         {% if sc.workflow %}<a href="#workflow">Workflow</a>{% endif %}
+        <a href="#progress">Progress</a>
         <a href="#video">Video</a>
         <a href="#achievements">Achievements</a>
       </div>
@@ -126,7 +126,30 @@
       </div>
     </section>
 
-    <!-- ===== 4. Progress (สรุปย่อ) ===== -->
+    <!-- ===== 4. Workflow (ภาพขั้นตอน) ===== -->
+    {% if sc.workflow %}
+    <section id="workflow" class="reveal">
+      <div class="section-head"><h2>Workflow</h2>
+        <p>ขั้นตอนการทำงาน</p></div>
+      <div class="flow">
+      <div class="flow-pics" id="flowPics" tabindex="0" role="group" aria-label="ภาพ Workflow เลื่อนดูได้">
+        {% for w in sc.workflow %}
+        <figure class="card"><figcaption>{{ w.title }}</figcaption>
+          <a href="{{ img(w.image) }}" target="_blank" rel="noopener"><img src="{{ img(w.image) }}" alt="{{ w.title }}" width="1600" height="900" loading="lazy"></a></figure>
+        {% endfor %}
+      </div>
+      {% if sc.workflow | length > 1 %}
+      <button class="flow-arrow prev" id="flowPrev" aria-label="ภาพก่อนหน้า"><i class="fa-solid fa-chevron-left"></i></button>
+      <button class="flow-arrow next" id="flowNext" aria-label="ภาพถัดไป"><i class="fa-solid fa-chevron-right"></i></button>
+      <div class="flow-nav">
+        <span class="dots">{% for w in sc.workflow %}<button data-flow="{{ loop.index0 }}" aria-label="{{ w.title }}"></button>{% endfor %}</span>
+      </div>
+      {% endif %}
+      </div>
+    </section>
+    {% endif %}
+
+    <!-- ===== 5. Progress (สรุปย่อ) ===== -->
     <section id="progress" class="reveal">
       <div class="section-head"><span class="kicker">Progress</span><h2>Project Progress</h2>
         <p>{{ p.phase }} · อัปเดต {{ p.updated }}</p></div>
@@ -154,25 +177,12 @@
           {% endfor %}
         </div>
       </div>
-      <div class="center"><a class="btn" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-gantt"></i> เปิด Dashboard + Gantt chart</a></div>
+      <div class="center"><a class="btn" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-gantt"></i> Progress Dashboard</a></div>
     </section>
-
-    <!-- ===== 5. Workflow (ภาพขั้นตอน) ===== -->
-    {% if sc.workflow %}
-    <section id="workflow" class="reveal">
-      <div class="section-head"><span class="kicker">Workflow</span><h2>ขั้นตอนการทำงาน</h2></div>
-      <div class="flow-pics">
-        {% for w in sc.workflow %}
-        <figure class="card"><figcaption>{{ w.title }}</figcaption>
-          <a href="{{ img(w.image) }}" target="_blank" rel="noopener"><img src="{{ img(w.image) }}" alt="{{ w.title }}" loading="lazy"></a></figure>
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
 
     <!-- ===== 6. คลิปนำเสนอผลงาน ===== -->
     <section id="video" class="reveal">
-      <div class="section-head"><span class="kicker">Presentation</span><h2>คลิปนำเสนอผลงาน</h2></div>
+      <div class="section-head"><h2>Presentation</h2><p>คลิปนำเสนอผลงาน</p></div>
       <div class="card video-card">
         <iframe id="ytFrame" data-id="{{ sc.video.youtube }}" src="https://www.youtube.com/embed/{{ sc.video.youtube }}" title="{{ sc.video.title }}" loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
@@ -182,7 +192,7 @@
 
     <!-- ===== 7. Activities & Achievements ===== -->
     <section id="achievements" class="reveal">
-      <div class="section-head"><span class="kicker">Activities &amp; Achievements</span><h2>ผลงานและกิจกรรม</h2>
+      <div class="section-head"><h2>Activities &amp; Achievements</h2><p>ผลงานและกิจกรรม</p>
         <p>กดที่การ์ดเพื่อดูรูปและรายละเอียดการแข่งขัน</p></div>
       <div class="ach-grid">
         {% for a in sc.achievements %}

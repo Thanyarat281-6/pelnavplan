@@ -8,8 +8,8 @@
 #    1. Hero         ชื่อโปรเจค PelNavPlan + ชื่อไทย/อังกฤษ + หน่วยงาน
 #    2. Team         สมาชิก 4 คน (นักศึกษา 2 + อาจารย์ที่ปรึกษา 2)
 #    3. Abstract     บทคัดย่อ + คำสำคัญ
-#    4. Progress     สรุปความคืบหน้าแบบย่อ + ปุ่มไปหน้า Dashboard
-#    5. Workflow     ภาพขั้นตอนการทำงาน (ซ่อนไว้จนกว่าจะใส่ภาพ)
+#    4. Workflow     ภาพขั้นตอนการทำงาน เลื่อนซ้าย–ขวา (ไม่มีภาพ = ซ่อน)
+#    5. Progress     สรุปความคืบหน้าแบบย่อ + ปุ่มไปหน้า Dashboard
 #    6. Video        คลิปนำเสนอผลงาน (YouTube)
 #    7. Activities & Achievements  ผลงานแข่งขัน (รูป + รายละเอียด) + กิจกรรม
 #  ─ หน้า Dashboard "/dashboard"  ───────────────────────────────
@@ -177,7 +177,6 @@ SHOWCASE = {
     # TODO: ใส่ลิงก์จริง (ปล่อย "#" ไว้ = ยังไม่มี)
     "links": [
         {"icon": "fa-brands fa-github", "title": "Source Code", "desc": "โค้ดของโปรเจคบน GitHub", "url": "https://github.com/Thanyarat281-6/pelnavplan"},
-        {"icon": "fa-solid fa-chart-line", "title": "Progress Dashboard", "desc": "ดูความคืบหน้าและ Gantt chart", "url": "/dashboard"},
     ],
     # doc: รหัสไฟล์ Google Drive (แชร์แบบ "ทุกคนที่มีลิงก์")
     "documents": [
@@ -210,7 +209,12 @@ SHOWCASE = {
     ],
     # ภาพขั้นตอนการทำงาน (ระบบ / โมเดล / ข้อมูล) วางไฟล์ใน static/img/web/ แล้วเพิ่มตรงนี้ ว่าง = ซ่อนทั้งหัวข้อ เช่น
     #   {"title": "ขั้นตอนการทำงานของระบบ", "image": "workflow_system.jpg"},
-    "workflow": [],
+    # (ต้นฉบับ Workflow_* ใหญ่เกินไป จึงใช้ไฟล์ workflow_* ที่ย่อขนาดสำหรับเว็บ)
+    "workflow": [
+        {"title": "Workflow PelNavPlan", "image": "workflow_system.jpg"},
+        {"title": "Workflow Web App", "image": "workflow_web.jpg"},
+        {"title": "Workflow Marker System", "image": "workflow_marker.jpg"},
+    ],
     # ผลงานการแข่งขัน: รายละเอียดอ่านจากป้ายรางวัลในรูป
     # poster: ไฟล์โปสเตอร์ย่อขนาดสำหรับเว็บ (ต้นฉบับ Info_*.png ใหญ่เกินไป ไม่ขึ้น GitHub)
     # prize: None = ยังไม่มีเงินรางวัล   organizer_url: ลิงก์ผู้จัด (ไม่ใส่ก็ได้)

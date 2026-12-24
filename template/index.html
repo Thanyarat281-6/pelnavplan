@@ -82,6 +82,17 @@
         </div>
         {% endfor %}
       </div>
+      {% if sc.activities %}
+      <div class="acts">
+        {% for a in sc.activities %}
+        <div class="card act clickable" data-photo="{{ img(a.photo) }}" data-title="{{ a.title }}" data-sub="{{ a.sub }}">
+          <div class="ph"><img src="{{ img(a.photo) }}" alt="{{ a.title }}" loading="lazy"></div>
+          <h5>{{ a.title }}</h5>
+          <p>{{ a.sub }}</p>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
     </section>
 
     <!-- ===== 3. Abstract + ลิงก์ ===== -->
@@ -105,6 +116,12 @@
           <div class="ic"><i class="{{ a.icon }}"></i></div>
           <div><h4>{{ a.title }}</h4><p>{{ a.sub }}</p></div>
         </a>
+        {% endfor %}
+        {% for a in sc.no_link %}
+        <div class="link-card static">
+          <div class="ic"><img src="{{ img(a.image) }}" alt=""></div>
+          <div><h4>{{ a.title }}</h4><p>{{ a.sub }}</p></div>
+        </div>
         {% endfor %}
       </div>
     </section>
@@ -186,18 +203,6 @@
             <div class="prize"><b>{% if a.prize %}<i class="fa-solid fa-sack-dollar"></i> {{ a.prize }}{% else %}<i class="fa-solid fa-flag-checkered"></i> เตรียมประกวดรอบตัดสิน{% endif %}</b><span>ดูรายละเอียด →</span></div>
           </div>
         </button>
-        {% endfor %}
-      </div>
-
-      <div class="acts">
-        {% for a in sc.activities %}
-        <div class="card act {% if a.photo %}clickable{% endif %}" {% if a.photo %}data-photo="{{ img(a.photo) }}" data-title="{{ a.title }}" data-sub="{{ a.sub }}"{% endif %}>
-          {% if a.photo %}<div class="ph"><img src="{{ img(a.photo) }}" alt="{{ a.title }}" loading="lazy"></div>
-          {% elif a.image %}<div class="ph icon"><img src="{{ img(a.image) }}" alt="" loading="lazy"></div>
-          {% else %}<div class="ic"><i class="{{ a.icon }}"></i></div>{% endif %}
-          <h5>{{ a.title }}</h5>
-          <p>{{ a.sub }}</p>
-        </div>
         {% endfor %}
       </div>
     </section>

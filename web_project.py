@@ -6,11 +6,12 @@
 #  โครงหน้าเว็บ (Layout)
 #  ─ หน้าแรก "/"  ────────────────────────────────────────────────
 #    1. Hero         ชื่อโปรเจค PelNavPlan + ชื่อไทย/อังกฤษ + หน่วยงาน
-#    2. Team         สมาชิก 4 คน (นักศึกษา 2 + อาจารย์ที่ปรึกษา 2) + คลิปนำเสนอผลงาน
+#    2. Team         สมาชิก 4 คน (นักศึกษา 2 + อาจารย์ที่ปรึกษา 2)
 #    3. Abstract     บทคัดย่อ + คำสำคัญ
 #    4. Progress     สรุปความคืบหน้าแบบย่อ + ปุ่มไปหน้า Dashboard
 #    5. Workflow     6 ขั้นตอน กดแต่ละขั้นเพื่อเปิดหน้ารายละเอียด
 #    6. Activities & Achievements  ผลงานแข่งขัน (รูป + รายละเอียด) + กิจกรรม
+#    7. Video        คลิปนำเสนอผลงาน (YouTube)
 #  ─ หน้า Dashboard "/dashboard"  ───────────────────────────────
 #    แถบเมนูซ้าย │ KPI (% รวม, งานเสร็จ/กำลังทำ/ยังไม่เริ่ม, วันเริ่ม-สิ้นสุด)
 #                │ Gantt chart (กดแท่งเพื่อดูรายละเอียดงาน)
@@ -163,16 +164,19 @@ SHOWCASE = {
                  "Deep Learning", "TRE", "Keypoint"],
     # TODO: ใส่ลิงก์จริง (ปล่อย "#" ไว้ = ยังไม่มี)
     "links": [
-        {"icon": "fa-solid fa-file-lines", "title": "Project 1 Report", "desc": "รายงานโปรเจค 1 (เค้าโครงฉบับแก้ไข 2569)",
-         "url": "https://drive.google.com/file/d/1T1wTjp43NnPQK-3CEy9P0sBiStLq1gYu/view?usp=sharing"},
-        {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "desc": "เอกสารรับรองจริยธรรมการวิจัย KEXP69068",
-         "url": "https://drive.google.com/file/d/1BXw1M-prl5sXaMGKOrCXR5PNSsQMAP8d/view?usp=sharing"},
         {"icon": "fa-solid fa-crosshairs", "title": "Keypoint Marking Web", "desc": "เว็บให้แพทย์มาร์กจุดวัด TRE", "url": "#"},
         {"icon": "fa-brands fa-github", "title": "Source Code", "desc": "โค้ดของโปรเจคบน GitHub", "url": "#"},
         {"icon": "fa-solid fa-chart-line", "title": "Progress Dashboard", "desc": "ดูความคืบหน้าและ Gantt chart", "url": "/dashboard"},
     ],
     # คลิปนำเสนอผลงาน: youtube = รหัสวิดีโอ (ส่วนหลัง youtu.be/)
     "video": {"youtube": "MwRgXxjiHhk", "title": "คลิปนำเสนอผลงาน PelNavPlan"},
+    # เอกสารที่แสดงบนหน้าเว็บ: drive = รหัสไฟล์ Google Drive (ต้องแชร์แบบ "ทุกคนที่มีลิงก์")
+    "documents": [
+        {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "desc": "เอกสารรับรองจริยธรรมการวิจัย KEXP69068",
+         "drive": "1BXw1M-prl5sXaMGKOrCXR5PNSsQMAP8d"},
+        {"icon": "fa-solid fa-file-lines", "title": "Project 1 Report", "desc": "รายงานโปรเจค 1 (เค้าโครงฉบับแก้ไข 2569)",
+         "drive": "1T1wTjp43NnPQK-3CEy9P0sBiStLq1gYu"},
+    ],
     # photo: ไฟล์อยู่ที่ static/img/web/   link: ลิงก์ GitHub/เว็บไซต์ (None = ยังไม่มี)
     # photo_pos: ตำแหน่งครอปรูปในวงกลม (ใส่เฉพาะรูปที่ใบหน้าไม่อยู่ช่วงบน)
     "team": [

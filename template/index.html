@@ -19,11 +19,12 @@
       <a href="#top" class="brand"><i class="fa-solid fa-bone"></i> <span>Pel<b>Nav</b>Plan</span></a>
       <div class="nav-links">
         <a href="#team">Team</a>
-        <a href="#video">Video</a>
+        <a href="#documents">Documents</a>
         <a href="#abstract">Abstract</a>
         <a href="#progress">Progress</a>
         <a href="#workflow">Workflow</a>
         <a href="#achievements">Achievements</a>
+        <a href="#video">Video</a>
       </div>
       <a class="btn" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-gantt"></i> Dashboard</a>
     </div>
@@ -83,14 +84,21 @@
       </div>
     </section>
 
-    <!-- ===== คลิปนำเสนอผลงาน ===== -->
-    <section id="video" class="reveal">
-      <div class="section-head"><span class="kicker">Presentation</span><h2>คลิปนำเสนอผลงาน</h2></div>
-      <div class="card video-card">
-        <iframe src="https://www.youtube.com/embed/{{ sc.video.youtube }}" title="{{ sc.video.title }}" loading="lazy"
-          referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+    <!-- ===== เอกสาร: จริยธรรม + รายงานโปรเจค 1 ===== -->
+    <section id="documents" class="reveal">
+      <div class="section-head"><span class="kicker">Documents</span><h2>เอกสารโครงงาน</h2></div>
+      <div class="docs">
+        {% for d in sc.documents %}
+        <div class="card doc">
+          <div class="doc-head">
+            <div class="ic"><i class="{{ d.icon }}"></i></div>
+            <div><h4>{{ d.title }}</h4><p>{{ d.desc }}</p></div>
+          </div>
+          <iframe src="https://drive.google.com/file/d/{{ d.drive }}/preview" title="{{ d.desc }}" loading="lazy" allowfullscreen></iframe>
+          <a class="btn" href="https://drive.google.com/file/d/{{ d.drive }}/view?usp=sharing" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square"></i> เปิดเอกสารฉบับเต็ม</a>
+        </div>
+        {% endfor %}
       </div>
-      <div class="center"><a class="link-btn" href="https://youtu.be/{{ sc.video.youtube }}" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> เปิดดูบน YouTube</a></div>
     </section>
 
     <!-- ===== 3. Abstract + ลิงก์ ===== -->
@@ -197,6 +205,16 @@
         </div>
         {% endfor %}
       </div>
+    </section>
+
+    <!-- ===== คลิปนำเสนอผลงาน ===== -->
+    <section id="video" class="reveal">
+      <div class="section-head"><span class="kicker">Presentation</span><h2>คลิปนำเสนอผลงาน</h2></div>
+      <div class="card video-card">
+        <iframe id="ytFrame" data-id="{{ sc.video.youtube }}" src="https://www.youtube.com/embed/{{ sc.video.youtube }}" title="{{ sc.video.title }}" loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>
+      </div>
+      <div class="center"><a class="link-btn" href="https://youtu.be/{{ sc.video.youtube }}" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i> เปิดดูบน YouTube</a></div>
     </section>
   </main>
 

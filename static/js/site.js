@@ -45,6 +45,18 @@ document.addEventListener("DOMContentLoaded", () => {
   }, { passive: true });
   toTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
+  // ---- เปิดเป็นไฟล์ (file://) YouTube จะไม่ยอมเล่น (Error 153) จึงแสดงภาพปกที่กดไปดูบน YouTube แทน ----
+  const yt = $("#ytFrame");
+  if (yt && location.protocol === "file:") {
+    const a = document.createElement("a");
+    a.className = "yt-cover"; a.target = "_blank"; a.rel = "noopener";
+    a.href = `https://youtu.be/${yt.dataset.id}`;
+    a.setAttribute("aria-label", yt.title);
+    a.style.backgroundImage = `url(https://i.ytimg.com/vi/${yt.dataset.id}/hqdefault.jpg)`;
+    a.innerHTML = '<i class="fa-brands fa-youtube"></i>';
+    yt.replaceWith(a);
+  }
+
   // ---- Abstract อ่านต่อ / ย่อ ----
   const abs = $("#absText"), absBtn = $("#absToggle");
   absBtn.addEventListener("click", () => {

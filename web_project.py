@@ -177,12 +177,12 @@ SHOWCASE = {
         {"icon": "fa-brands fa-github", "title": "Source Code", "desc": "โค้ดของโปรเจคบน GitHub", "url": "https://github.com/Thanyarat281-6/pelnavplan"},
         {"icon": "fa-solid fa-chart-line", "title": "Progress Dashboard", "desc": "ดูความคืบหน้าและ Gantt chart", "url": "/dashboard"},
     ],
-    # doc: รหัสไฟล์ Google Drive (แชร์แบบ "ทุกคนที่มีลิงก์")  doc_img: รูปหน้าแรกของเอกสาร ใน static/img/web/
+    # doc: รหัสไฟล์ Google Drive (แชร์แบบ "ทุกคนที่มีลิงก์")
     "documents": [
         {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "sub": "ได้รับรองจริยธรรมการวิจัยในมนุษย์",
-         "doc": "1BXw1M-prl5sXaMGKOrCXR5PNSsQMAP8d", "doc_img": "doc_ethics.jpg"},
+         "doc": "1BXw1M-prl5sXaMGKOrCXR5PNSsQMAP8d"},
         {"icon": "fa-solid fa-person-chalkboard", "title": "Proposal Defense", "sub": "สอบเค้าโครงโครงงาน (โปรเจค 1)",
-         "doc": "1T1wTjp43NnPQK-3CEy9P0sBiStLq1gYu", "doc_img": "doc_report1.jpg"},
+         "doc": "1T1wTjp43NnPQK-3CEy9P0sBiStLq1gYu"},
     ],
     # คลิปนำเสนอผลงาน: youtube = รหัสวิดีโอ (ส่วนหลัง youtu.be/)
     "video": {"youtube": "MwRgXxjiHhk", "title": "คลิปนำเสนอผลงาน PelNavPlan"},

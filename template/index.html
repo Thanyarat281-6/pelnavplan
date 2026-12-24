@@ -92,7 +92,6 @@
         <div class="keywords"><b>Keywords:</b>{% for k in sc.keywords %}<span class="kw">{{ k }}</span>{% endfor %}</div>
       </div>
       <div class="links">
-        <div class="link-col">
         {% for l in sc.links %}
         <a class="card link-card {% if l.url == '#' %}soon{% endif %}" href="{{ l.url }}"{% if l.url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>
           <div class="ic"><i class="{{ l.icon }}"></i></div>
@@ -100,17 +99,11 @@
           {% if l.url == '#' %}<span class="soon-tag">เร็ว ๆ นี้</span>{% endif %}
         </a>
         {% endfor %}
-        </div>
         {% for a in sc.documents %}
-        <div class="card act">
+        <a class="card link-card" href="https://drive.google.com/file/d/{{ a.doc }}/view?usp=sharing" target="_blank" rel="noopener">
           <div class="ic"><i class="{{ a.icon }}"></i></div>
-          <h5>{{ a.title }}</h5>
-          <p>{{ a.sub }}</p>
-          <a class="doc-thumb" href="https://drive.google.com/file/d/{{ a.doc }}/view?usp=sharing" target="_blank" rel="noopener" aria-label="เปิดเอกสาร {{ a.title }}">
-            <img src="{{ img(a.doc_img) }}" alt="หน้าแรกของเอกสาร {{ a.title }}" loading="lazy">
-            <span><i class="fa-solid fa-up-right-from-square"></i> เปิดเอกสาร</span>
-          </a>
-        </div>
+          <div><h4>{{ a.title }}</h4><p>{{ a.sub }}</p></div>
+        </a>
         {% endfor %}
       </div>
     </section>

@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ p.name }} | {{ p.title_en }}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/web/icon_pelnavplan.png') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -16,12 +17,12 @@
   <!-- ===== Nav ===== -->
   <nav class="nav">
     <div class="nav-inner">
-      <a href="#top" class="brand"><i class="fa-solid fa-bone"></i> <span>Pel<b>Nav</b>Plan</span></a>
+      <a href="#top" class="brand"><img src="{{ img('icon_pelnavplan.png') }}" alt=""> <span class="grad-text">{{ p.name }}</span></a>
       <div class="nav-links">
         <a href="#team">Team</a>
         <a href="#abstract">Abstract</a>
         <a href="#progress">Progress</a>
-        <a href="#workflow">Workflow</a>
+        {% if sc.workflow %}<a href="#workflow">Workflow</a>{% endif %}
         <a href="#video">Video</a>
         <a href="#achievements">Achievements</a>
       </div>
@@ -39,20 +40,20 @@
   <header class="hero" id="top">
     <span class="pill">PROJECT {{ p.name | upper }}</span>
     <h1 class="grad-text">{{ p.name }}</h1>
+    <p class="en" lang="en">{{ p.title_en }}</p>
     <p class="th">{{ p.title_th }}</p>
-    <p class="en">{{ p.title_en }}</p>
     <div class="org">
-      <span><i class="fa-solid fa-building-columns"></i> {{ p.org }}</span>
-      <span><i class="fa-solid fa-hospital"></i> ร่วมกับ{{ p.partner }}</span>
+      <span><i class="fa-solid fa-building-columns"></i> {{ p.org }} {% for f, alt in p.org_logos %}<img class="org-logo" src="{{ img(f) }}" alt="{{ alt }}" title="{{ alt }}">{% endfor %}</span>
+      <span><i class="fa-solid fa-hospital"></i> ร่วมกับ{{ p.partner }} {% for f, alt in p.partner_logos %}<img class="org-logo" src="{{ img(f) }}" alt="{{ alt }}" title="{{ alt }}">{% endfor %}</span>
     </div>
     <div class="hero-actions">
-      <a class="btn" href="#workflow"><i class="fa-solid fa-diagram-project"></i> ดู Workflow</a>
+      {% if sc.workflow %}<a class="btn" href="#workflow"><i class="fa-solid fa-diagram-project"></i> ดู Workflow</a>{% endif %}
       <a class="btn ghost" href="#achievements"><i class="fa-solid fa-trophy"></i> ผลงาน</a>
       <a class="btn ghost" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-gantt"></i> Dashboard</a>
     </div>
     <div class="hero-stats">
       <div class="card hero-stat"><div class="ic"><i class="fa-solid fa-chart-pie"></i></div>
-        <div><b>{{ s.overall }}%</b><span>ความคืบหน้ารวม</span></div></div>
+        <div><b id="heroPct">{{ s.overall }}%</b><span>ความคืบหน้ารวม</span></div></div>
       {% for d in p.data[:2] %}
       <div class="card hero-stat"><div class="ic"><i class="{{ d.icon }}"></i></div>
         <div><b>{{ d.value }}</b><span>{{ d.label }}</span></div></div>
@@ -66,7 +67,7 @@
   <main>
     <!-- ===== 2. Team (ต่อจากชื่อโปรเจค) ===== -->
     <section id="team" class="reveal">
-      <div class="section-head"><span class="kicker">Our Team</span><h2>Team Members</h2></div>
+      <div class="section-head"><span class="kicker">Our Team</span><h2>Project Team</h2></div>
       <div class="team">
         {% for m in sc.team %}
         <div class="card member">
@@ -87,17 +88,29 @@
     <section id="abstract" class="reveal">
       <div class="card abstract">
         <h3><i class="fa-solid fa-quote-left"></i> Abstract</h3>
-        <p class="abs-text clamp" id="absText">{{ sc.abstract }}</p>
-        <button class="link-btn" id="absToggle">อ่านต่อ <i class="fa-solid fa-angle-down"></i></button>
+        <p class="abs-text">{{ sc.abstract }}</p>
         <div class="keywords"><b>Keywords:</b>{% for k in sc.keywords %}<span class="kw">{{ k }}</span>{% endfor %}</div>
       </div>
       <div class="links">
+        <div class="link-col">
         {% for l in sc.links %}
         <a class="card link-card {% if l.url == '#' %}soon{% endif %}" href="{{ l.url }}"{% if l.url.startswith('http') %} target="_blank" rel="noopener"{% endif %}>
           <div class="ic"><i class="{{ l.icon }}"></i></div>
           <div><h4>{{ l.title }}</h4><p>{{ l.desc }}</p></div>
           {% if l.url == '#' %}<span class="soon-tag">เร็ว ๆ นี้</span>{% endif %}
         </a>
+        {% endfor %}
+        </div>
+        {% for a in sc.documents %}
+        <div class="card act">
+          <div class="ic"><i class="{{ a.icon }}"></i></div>
+          <h5>{{ a.title }}</h5>
+          <p>{{ a.sub }}</p>
+          <a class="doc-thumb" href="https://drive.google.com/file/d/{{ a.doc }}/view?usp=sharing" target="_blank" rel="noopener" aria-label="เปิดเอกสาร {{ a.title }}">
+            <img src="{{ img(a.doc_img) }}" alt="หน้าแรกของเอกสาร {{ a.title }}" loading="lazy">
+            <span><i class="fa-solid fa-up-right-from-square"></i> เปิดเอกสาร</span>
+          </a>
+        </div>
         {% endfor %}
       </div>
     </section>
@@ -116,12 +129,12 @@
             <div class="ring-label"><span class="num"><span id="ringNum">0</span>%</span><small>ความคืบหน้ารวม</small></div>
           </div>
           <div class="mini-stats">
-            <div><b class="c-done">{{ s.count.done }}</b><span>เสร็จ</span></div>
-            <div><b class="c-doing">{{ s.count.doing }}</b><span>กำลังทำ</span></div>
-            <div><b class="c-todo">{{ s.count.todo }}</b><span>ยังไม่เริ่ม</span></div>
+            <div><b class="c-done" data-n="done">{{ s.count.done }}</b><span>เสร็จ</span></div>
+            <div><b class="c-doing" data-n="doing">{{ s.count.doing }}</b><span>กำลังทำ</span></div>
+            <div><b class="c-todo" data-n="todo">{{ s.count.todo }}</b><span>ยังไม่เริ่ม</span></div>
           </div>
         </div>
-        <div class="card phases">
+        <div class="card phases" id="phases">
           {% for g in s.groups %}
           <div class="phase">
             <div class="row"><span>{{ g.name }} <small class="d" data-start="{{ g.start }}" data-end="{{ g.end }}"></small></span><b>{{ g.pct }}%</b></div>
@@ -133,23 +146,18 @@
       <div class="center"><a class="btn" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-chart-gantt"></i> เปิด Dashboard + Gantt chart</a></div>
     </section>
 
-    <!-- ===== 5. Workflow ===== -->
+    <!-- ===== 5. Workflow (ภาพขั้นตอน) ===== -->
+    {% if sc.workflow %}
     <section id="workflow" class="reveal">
-      <div class="section-head"><span class="kicker">Workflow</span><h2>ขั้นตอนการทำงาน</h2>
-        <p>กดที่แต่ละขั้นเพื่อเปิดดูรายละเอียด</p></div>
-      <div class="flow">
-        {% for w in wf %}
-        <a class="card step {{ w.status }}" href="{{ url_for('workflow_step', n=loop.index) }}">
-          <span class="num">0{{ loop.index }}</span>
-          <div class="ic"><i class="{{ w.icon }}"></i></div>
-          <h4>{{ w.title }}</h4>
-          <p class="th">{{ w.title_th }}</p>
-          <span class="status {{ w.status }}">{{ status_th[w.status] }}</span>
-          <span class="more">ดูรายละเอียด <i class="fa-solid fa-arrow-right"></i></span>
-        </a>
+      <div class="section-head"><span class="kicker">Workflow</span><h2>ขั้นตอนการทำงาน</h2></div>
+      <div class="flow-pics">
+        {% for w in sc.workflow %}
+        <figure class="card"><figcaption>{{ w.title }}</figcaption>
+          <a href="{{ img(w.image) }}" target="_blank" rel="noopener"><img src="{{ img(w.image) }}" alt="{{ w.title }}" loading="lazy"></a></figure>
         {% endfor %}
       </div>
     </section>
+    {% endif %}
 
     <!-- ===== 6. คลิปนำเสนอผลงาน ===== -->
     <section id="video" class="reveal">
@@ -191,15 +199,10 @@
         {% for a in sc.activities %}
         <div class="card act {% if a.photo %}clickable{% endif %}" {% if a.photo %}data-photo="{{ img(a.photo) }}" data-title="{{ a.title }}" data-sub="{{ a.sub }}"{% endif %}>
           {% if a.photo %}<div class="ph"><img src="{{ img(a.photo) }}" alt="{{ a.title }}" loading="lazy"></div>
+          {% elif a.image %}<div class="ph icon"><img src="{{ img(a.image) }}" alt="" loading="lazy"></div>
           {% else %}<div class="ic"><i class="{{ a.icon }}"></i></div>{% endif %}
           <h5>{{ a.title }}</h5>
           <p>{{ a.sub }}</p>
-          {% if a.doc %}
-          <a class="doc-thumb" href="https://drive.google.com/file/d/{{ a.doc }}/view?usp=sharing" target="_blank" rel="noopener" aria-label="เปิดเอกสาร {{ a.title }}">
-            <img src="{{ img(a.doc_img) }}" alt="หน้าแรกของเอกสาร {{ a.title }}" loading="lazy">
-            <span><i class="fa-solid fa-up-right-from-square"></i> เปิดเอกสาร</span>
-          </a>
-          {% endif %}
         </div>
         {% endfor %}
       </div>
@@ -228,9 +231,11 @@
   <button class="to-top" id="toTop" aria-label="กลับด้านบน"><i class="fa-solid fa-arrow-up"></i></button>
 
   <script>
+    window.PNP = { sheet: {{ p.sheet_url | tojson }}, owners: {{ {'w': p.members[0].short, 't': p.members[1].short, 'both': 'ทำด้วยกัน', 'team': 'ทีม/หมอ/อาจารย์'} | tojson }} };
     window.ACH = {{ sc.achievements | tojson }};
     window.IMG_BASE = "{{ url_for('static', filename='img/web/') }}";
   </script>
+  <script src="{{ url_for('static', filename='js/live.js') }}"></script>
   <script src="{{ url_for('static', filename='js/site.js') }}"></script>
 </body>
 </html>

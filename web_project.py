@@ -9,7 +9,7 @@
 #    2. Team         สมาชิก 4 คน (นักศึกษา 2 + อาจารย์ที่ปรึกษา 2)
 #    3. Abstract     บทคัดย่อ + คำสำคัญ
 #    4. Progress     สรุปความคืบหน้าแบบย่อ + ปุ่มไปหน้า Dashboard
-#    5. Workflow     6 ขั้นตอน กดแต่ละขั้นเพื่อเปิดหน้ารายละเอียด
+#    5. Workflow     ภาพขั้นตอนการทำงาน (ซ่อนไว้จนกว่าจะใส่ภาพ)
 #    6. Video        คลิปนำเสนอผลงาน (YouTube)
 #    7. Activities & Achievements  ผลงานแข่งขัน (รูป + รายละเอียด) + กิจกรรม
 #  ─ หน้า Dashboard "/dashboard"  ───────────────────────────────
@@ -19,7 +19,7 @@
 #                │ ตารางงานทั้งหมด (กรองตามคน/สถานะ)
 # ===============================================================
 from datetime import date
-from flask import Flask, render_template, jsonify, abort
+from flask import Flask, render_template, jsonify
 
 # โฟลเดอร์เทมเพลตของโปรเจคชื่อ "template" (ไม่มี s) จึงต้องบอก Flask
 app = Flask(__name__, template_folder="template", static_folder="static")
@@ -35,11 +35,17 @@ app.json.ensure_ascii = False  # ให้ /api แสดงภาษาไท�
 # ===============================================================
 PROJECT = {
     "name": "PelNavPlan",
-    "title_th": "ปัญญาประดิษฐ์สำหรับนำทางและวางแผนการผ่าตัดกระดูกเชิงกรานอย่างแม่นยำ",
-    "title_en": "AI for Precision Pelvic Surgical Navigation and Planning System",
+    "title_th": "ปัญญาประดิษฐ์สำหรับวางแผนและนำทางการผ่าตัดกระดูกเชิงกรานอย่างแม่นยำ",
+    "title_en": "AI for Precision Pelvic Bone Surgical Planning and Navigation",
+    # โลโก้ต่อท้ายชื่อหน่วยงาน: (ไฟล์ใน static/img/web/, คำอธิบาย)
+    "org_logos": [("logo_kku.png", "ตรามหาวิทยาลัยขอนแก่น"), ("logo_sci.png", "ตราคณะวิทยาศาสตร์ มหาวิทยาลัยขอนแก่น")],
+    "partner_logos": [("logo_kkh.png", "ตราโรงพยาบาลขอนแก่น")],
     "org": "สาขาวิชาสถิติและวิทยาการข้อมูล คณะวิทยาศาสตร์ มหาวิทยาลัยขอนแก่น",
     "partner": "โรงพยาบาลขอนแก่น",
     "updated": "24 ธ.ค. 2569",
+    # Gantt แบบ real-time: วางลิงก์ Google Sheet ตรงนี้ (แชร์แบบ "ทุกคนที่มีลิงก์ ดูได้") แล้วเว็บจะดึงข้อมูลจากชีตเอง
+    # หัวคอลัมน์ตามไฟล์ gantt_sheet_template.csv   ปล่อยว่าง = ใช้รายการ tasks ด้านล่าง
+    "sheet_url": "",
     # "today": "2026-12-18",   # ใส่ถ้าต้องการล็อกเส้น "วันนี้" ใน Gantt (ไม่ใส่ = ใช้วันที่จริงของเครื่อง)
     "phase": "โปรเจค 2 + ประกวด I-New Gen Award 2027 (วช.)",
     "members": [
@@ -49,31 +55,30 @@ PROJECT = {
          "role": "Data Cleaning · Data Preparation · Modeling"},
     ],
     "data": [
-        {"label": "เคสสำหรับพัฒนา/เลือกวิธี", "value": 200, "icon": "fa-solid fa-database"},
-        {"label": "เคสสำหรับทดสอบ (หมอมาร์กจุด)", "value": 70, "icon": "fa-solid fa-vial-circle-check"},
+        {"label": "ผู้ป่วยใน Dataset", "value": "264 ราย", "icon": "fa-solid fa-hospital-user"},
+        {"label": "คู่ภาพ X-ray กับ Fluoroscopy", "value": "6,144 คู่", "icon": "fa-solid fa-images"},
         {"label": "ประเภทภาพ", "value": "X-ray + Fluoro", "icon": "fa-solid fa-x-ray"},
     ],
     # owner: "w" = วิศรุต, "t" = ธัญยรัตน์, "both" = ทำด้วยกัน, "team" = ทีม/อาจารย์/หมอ
     # group = ประเภทงาน (ตามไฟล์ PelNavPlan_Gantt_Checklist.xlsx)
-    # step  = ขั้นใน Workflow ที่งานนี้เกี่ยวข้อง (1–6) ใช้แสดงในหน้ารายละเอียด workflow
     # งานที่ start = end จะแสดงเป็นหมุด (◆) ใน Gantt chart
     "tasks": [
         {"group": "งานโปรเจค", "title": "หมอมาร์กจุดบนภาพ X-ray (CVAT)", "owner": "team", "status": "done",
-         "start": "2026-11-12", "end": "2027-01-31", "step": 5, "note": "ตามแผน: ถึงเดือน ม.ค. (สิ้นสุด 31 ม.ค.)"},
+         "start": "2026-11-12", "end": "2027-01-31", "note": "ตามแผน: ถึงเดือน ม.ค. (สิ้นสุด 31 ม.ค.)"},
         {"group": "งานโปรเจค", "title": "แก้เขียนบทที่ 1–3", "owner": "both", "status": "done",
          "start": "2026-11-09", "end": "2026-11-14", "note": "ตามแผน: 9–15 พ.ย."},
         {"group": "งานโปรเจค", "title": "เทรนข้อมูล วิธีที่ 1", "owner": "both", "status": "done",
-         "start": "2026-11-01", "end": "2026-11-14", "step": 4, "note": "ใช้แค่ภาพดิบต้นฉบับ"},
+         "start": "2026-11-01", "end": "2026-11-14", "note": "ใช้แค่ภาพดิบต้นฉบับ"},
         {"group": "งานโปรเจค", "title": "เทรนข้อมูล วิธีที่ 2", "owner": "both", "status": "doing",
-         "start": "2026-11-01", "end": "2026-12-31", "step": 4, "note": "บันทึกผล IoU / corner error / point transfer error"},
+         "start": "2026-11-01", "end": "2026-12-31", "note": "บันทึกผล IoU / corner error / point transfer error"},
         {"group": "งานโปรเจค", "title": "เทรนข้อมูล วิธีที่ 3", "owner": "both", "status": "doing",
-         "start": "2026-11-13", "end": "2026-12-31", "step": 4, "note": "บันทึกผล IoU / corner error / point transfer error"},
+         "start": "2026-11-13", "end": "2026-12-31", "note": "บันทึกผล IoU / corner error / point transfer error"},
         {"group": "งานโปรเจค", "title": "หน้าระบบ (UI / demo)", "owner": "w", "status": "done",
-         "start": "2026-11-12", "end": "2026-11-22", "step": 4, "note": "ต้องมีภาพหน้าจอทันใช้ในคลิปและโปสเตอร์"},
+         "start": "2026-11-12", "end": "2026-11-22", "note": "ต้องมีภาพหน้าจอทันใช้ในคลิปและโปสเตอร์"},
         {"group": "งานโปรเจค", "title": "บทที่ 4 (ผลการทดลอง) และ บทที่ 5", "owner": "both", "status": "todo",
-         "start": "2027-01-01", "end": "2027-02-20", "step": 6, "note": "ตารางผลเปรียบเทียบ 3 วิธี + สรุป อภิปราย ข้อเสนอแนะ"},
+         "start": "2027-01-01", "end": "2027-02-20", "note": "ตารางผลเปรียบเทียบ 3 วิธี + สรุป อภิปราย ข้อเสนอแนะ"},
         {"group": "งานโปรเจค", "title": "เทรน/ประเมินผลใหม่ด้วยข้อมูลที่มาร์กครบ", "owner": "both", "status": "todo",
-         "start": "2027-02-08", "end": "2027-02-14", "step": 6, "note": "หลังหมอมาร์กเสร็จ"},
+         "start": "2027-02-08", "end": "2027-02-14", "note": "หลังหมอมาร์กเสร็จ"},
 
         {"group": "งานประกวด วช. (I-New Gen Award 2027)", "title": "โปสเตอร์ A0 ตาม template วช.", "owner": "both", "status": "done",
          "start": "2026-11-16", "end": "2026-11-29", "note": "ส่งเป็น PNG (คู่มือระบุ JPG/PNG และ PDF/PNG)"},
@@ -93,7 +98,7 @@ PROJECT = {
         {"group": "กำหนดส่ง / วันสำคัญ", "title": "พิธีมอบรางวัล", "owner": "both", "status": "todo",
          "start": "2027-02-06", "end": "2027-02-06", "note": "08.30 น. เป็นต้นไป"},
         {"group": "กำหนดส่ง / วันสำคัญ", "title": "รายงานฉบับสมบูรณ์", "owner": "both", "status": "todo",
-         "start": "2027-02-27", "end": "2027-02-27", "step": 6, "note": "ส่งรายงานฉบับสมบูรณ์ 27 ก.พ."},
+         "start": "2027-02-27", "end": "2027-02-27", "note": "ส่งรายงานฉบับสมบูรณ์ 27 ก.พ."},
     ],
     "models": [
         {"code": "วิธีที่ 1", "status": "done", "note": "เทรนเสร็จแล้ว (ใช้ภาพดิบต้นฉบับ)"},
@@ -148,25 +153,36 @@ def project_summary(p):
 #  TODO = ข้อมูลที่ต้องเติม/แก้ให้ตรงของจริง
 # ---------------------------------------------------------------
 SHOWCASE = {
-    # TODO: แทนด้วยบทคัดย่อจริงจากเล่ม (Form 9) ได้เลย
     "abstract": (
-        "การผ่าตัดกระดูกเชิงกรานต้องอาศัยภาพ Fluoroscopy ระหว่างผ่าตัดเพื่อช่วยนำทาง "
-        "แต่การเทียบตำแหน่งกับภาพ X-ray ที่ใช้วางแผนก่อนผ่าตัดทำได้ยาก "
-        "โครงงานนี้จึงพัฒนา PelNavPlan ปัญญาประดิษฐ์สำหรับนำทางและวางแผนการผ่าตัดกระดูกเชิงกรานอย่างแม่นยำ "
-        "ด้วยการจับคู่ภาพ (Image Registration) ระหว่างภาพ X-ray และภาพ Fluoroscopy "
-        "โดยใช้ข้อมูลผู้ป่วยจากโรงพยาบาลขอนแก่นซึ่งผ่านการรับรองจริยธรรมการวิจัยในมนุษย์ "
-        "ข้อมูลทุกภาพผ่านการปิดชื่อและ HN ของผู้ป่วยก่อนนำมาใช้ แบ่งเป็น 200 รายสำหรับพัฒนาและเลือกวิธี "
-        "และ 70 รายสำหรับทดสอบ ทีมได้เปรียบเทียบวิธี Registration หลายวิธี ทั้งกลุ่มวิธี I และวิธีการเรียนรู้เชิงลึก (D) "
-        "และประเมินความแม่นยำด้วยค่า Target Registration Error (TRE) "
-        "จากจุดอ้างอิงบนกระดูกเชิงกรานและ acetabulum ที่แพทย์ตรวจยืนยันผ่านเว็บมาร์กจุดที่ทีมพัฒนาขึ้น"
+        "ระหว่างการผ่าตัดกระดูกเชิงกราน ศัลยแพทย์อาศัยภาพฟลูออโรสโคปี (fluoroscopy) จากเครื่อง C-arm ซึ่งแสดงได้เพียงบริเวณแคบ "
+        "และไม่ได้เชื่อมโยงกับภาพเอกซเรย์ (X-ray) ก่อนผ่าตัดที่ใช้วางแผน ระบบนำทางสามมิติแก้ปัญหานี้ได้แต่มีราคาสูง "
+        "โครงงานนี้จึงพัฒนา PelNavPlan ระบบต้นแบบที่ลงทะเบียนภาพสองมิติ (2D/2D image registration) "
+        "ระหว่างภาพเอกซเรย์ก่อนผ่าตัดกับภาพถ่ายหน้าจอฟลูออโรสโคปีของผู้ป่วยรายเดียวกัน "
+        "แล้วใช้การแปลงที่ได้ย้ายพิกัดจุดใดก็ได้ที่ศัลยแพทย์กำหนดบนภาพเอกซเรย์ "
+        "ข้อมูลมาจากผู้ป่วย 264 ราย แบ่งตามผู้ป่วยเป็นชุดพัฒนา 195 ราย (แต่ละคู่มีกรอบที่แพทย์ระบุบริเวณที่ตรงกันบนภาพเอกซเรย์) "
+        "และชุดทดสอบ 69 ราย (แต่ละคู่มีจุดอ้างอิงคู่ 4 จุด) งานนี้เปรียบเทียบสามวิธี ได้แก่ "
+        "การเทียบแม่แบบ (template matching) ด้วยสหสัมพันธ์ของเกรเดียนต์ (gradient correlation) "
+        "การจับคู่จุดเด่น (feature matching) ด้วย MatchAnything-ELoFTR ร่วมกับ RANSAC "
+        "และการเรียนรู้เชิงลึก (deep learning) ที่ใช้ RAD-DINO แบบไม่ปรับน้ำหนักร่วมกับส่วนหัว transformer ทำนายกรอบ ตามด้วยขั้นเลือกทิศทางของภาพ "
+        "ค่าตั้งของทุกวิธีเลือกด้วยการตรวจสอบไขว้ (cross-validation) แบบ 5 fold บนชุดพัฒนา และล็อกวิธีไว้ก่อนเปิดชุดทดสอบเพียงครั้งเดียว "
+        "ตัวชี้วัดหลักคือความคลาดเคลื่อนของจุดเป้าหมายแบบปรับมาตรฐาน (normalized target registration error, nTRE) "
+        "รายงานเป็นค่ามัธยฐานต่อผู้ป่วยพร้อมอัตราความสำเร็จที่ nTRE ต่ำกว่าร้อยละ 5 ผลบนชุดทดสอบ "
+        "ทั้งนี้ PelNavPlan เป็นงานวิจัยต้นแบบที่ออกแบบเป็นระบบสนับสนุนการตัดสินใจทางคลินิก (clinical decision support system) "
+        "ไม่ใช่เครื่องมือทางคลินิก และไม่ได้แทนการตัดสินใจของศัลยแพทย์"
     ),
     "keywords": ["Image Registration", "Pelvic Surgery", "X-ray", "Fluoroscopy",
                  "Deep Learning", "TRE", "Keypoint"],
     # TODO: ใส่ลิงก์จริง (ปล่อย "#" ไว้ = ยังไม่มี)
     "links": [
-        {"icon": "fa-solid fa-crosshairs", "title": "Keypoint Marking Web", "desc": "เว็บให้แพทย์มาร์กจุดวัด TRE", "url": "#"},
-        {"icon": "fa-brands fa-github", "title": "Source Code", "desc": "โค้ดของโปรเจคบน GitHub", "url": "#"},
+        {"icon": "fa-brands fa-github", "title": "Source Code", "desc": "โค้ดของโปรเจคบน GitHub", "url": "https://github.com/Thanyarat281-6/pelnavplan"},
         {"icon": "fa-solid fa-chart-line", "title": "Progress Dashboard", "desc": "ดูความคืบหน้าและ Gantt chart", "url": "/dashboard"},
+    ],
+    # doc: รหัสไฟล์ Google Drive (แชร์แบบ "ทุกคนที่มีลิงก์")  doc_img: รูปหน้าแรกของเอกสาร ใน static/img/web/
+    "documents": [
+        {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "sub": "ได้รับรองจริยธรรมการวิจัยในมนุษย์",
+         "doc": "1BXw1M-prl5sXaMGKOrCXR5PNSsQMAP8d", "doc_img": "doc_ethics.jpg"},
+        {"icon": "fa-solid fa-person-chalkboard", "title": "Proposal Defense", "sub": "สอบเค้าโครงโครงงาน (โปรเจค 1)",
+         "doc": "1T1wTjp43NnPQK-3CEy9P0sBiStLq1gYu", "doc_img": "doc_report1.jpg"},
     ],
     # คลิปนำเสนอผลงาน: youtube = รหัสวิดีโอ (ส่วนหลัง youtu.be/)
     "video": {"youtube": "MwRgXxjiHhk", "title": "คลิปนำเสนอผลงาน PelNavPlan"},
@@ -186,41 +202,9 @@ SHOWCASE = {
          "link": None,
          "duty": "แพทย์ที่ปรึกษาร่วม · โรงพยาบาลขอนแก่น"},
     ],
-    # workflow 6 ขั้นเดิม + รายละเอียดสำหรับหน้า detail (งานที่เกี่ยวข้องดึงจาก PROJECT["tasks"] ที่มี step ตรงกัน)
-    "workflow": [
-        {"icon": "fa-solid fa-hospital", "title": "Data Collection", "title_th": "เก็บรวบรวมข้อมูล",
-         "desc": "รวบรวมภาพ X-ray และ Fluoroscopy ของผู้ป่วยจากโรงพยาบาลขอนแก่น หลังได้รับรองจริยธรรม", "status": "done",
-         "steps": ["ยื่นขอรับรองจริยธรรมการวิจัยในมนุษย์", "ประสานงานกับโรงพยาบาลขอนแก่นเพื่อขอข้อมูลภาพ",
-                   "รวบรวมภาพ X-ray ก่อนผ่าตัดและภาพ Fluoroscopy ระหว่างผ่าตัดของผู้ป่วยแต่ละราย"],
-         "tools": ["PACS โรงพยาบาล", "DICOM / JPG"], "output": "ชุดภาพ X-ray + Fluoroscopy รายผู้ป่วย"},
-        {"icon": "fa-solid fa-user-shield", "title": "Anonymization", "title_th": "ปกปิดข้อมูลผู้ป่วย",
-         "desc": "ปิดชื่อและ HN ผู้ป่วยบนภาพทุกเคส ก่อนนำไปใช้ขั้นต่อไป", "status": "done",
-         "steps": ["ตรวจหาตำแหน่งชื่อและ HN ที่ติดมากับภาพ", "ปิดทับข้อมูลระบุตัวตนในทุกภาพ",
-                   "สุ่มตรวจซ้ำว่าไม่มีข้อมูลหลุด"],
-         "tools": ["Python", "OpenCV", "Pillow"], "output": "ภาพที่ไม่มีข้อมูลระบุตัวตนผู้ป่วย"},
-        {"icon": "fa-solid fa-draw-polygon", "title": "Annotation & Prep", "title_th": "ทำ Annotation และเตรียมข้อมูล",
-         "desc": "Export COCO 1.0 จาก CVAT จัดโฟลเดอร์รายเคส (xray / fluoroscopy) แบ่ง 200 / 70 เคส", "status": "done",
-         "steps": ["ทำ annotation บน CVAT", "Export เป็นรูปแบบ COCO 1.0",
-                   "จัดโฟลเดอร์รายเคสแยก xray / fluoroscopy", "แบ่งข้อมูล 200 เคสพัฒนา และ 70 เคสทดสอบ"],
-         "tools": ["CVAT", "COCO 1.0", "Python"], "output": "Dataset พร้อมใช้ 270 เคส"},
-        {"icon": "fa-solid fa-layer-group", "title": "Registration Models", "title_th": "ทดลองโมเดล Registration",
-         "desc": "เทรนและเปรียบเทียบ 3 วิธี (วิธีที่ 1 เสร็จแล้ว วิธีที่ 2–3 กำลังทำ) พร้อมหน้าระบบสาธิต", "status": "doing",
-         "steps": ["อ่าน instances_default.json และจับคู่ภาพกับ annotation", "แบ่ง train/val/test ตามผู้ป่วย",
-                   "เทรน/รันวิธีที่ 1, 2 และ 3", "บันทึกผล IoU / corner error / point transfer error ทั้ง 3 วิธี",
-                   "หน้าระบบ: อัปโหลด X-ray + fluoroscopy แล้วคลิกจุดบน X-ray เพื่อแสดงจุดบน fluoroscopy"],
-         "tools": ["Python", "PyTorch", "Image Registration"], "output": "ภาพที่จับคู่แล้วจากแต่ละวิธี"},
-        {"icon": "fa-solid fa-crosshairs", "title": "Keypoint Marking", "title_th": "มาร์กจุดอ้างอิง",
-         "desc": "แพทย์มาร์กจุดบนภาพ X-ray ผ่าน CVAT ให้ครบ 269 ราย (ตามแผนถึง 31 ม.ค. 2570)", "status": "doing",
-         "steps": ["พัฒนาเว็บสำหรับมาร์กจุดคู่บน X-ray และ Fluoroscopy", "ติดตั้งบนเครื่องแล็บ เข้าผ่าน VPN มข.",
-                   "ทีมมาร์กจุดเบื้องต้นครบทุกเคส", "แพทย์มาร์กจุดบน X-ray ผ่าน CVAT และติดตามจำนวนเคสทุกสัปดาห์",
-                   "มาร์กครบ 269 ราย"],
-         "tools": ["CVAT", "Flask", "VPN มข."], "output": "จุดอ้างอิงที่แพทย์ยืนยันสำหรับวัด TRE"},
-        {"icon": "fa-solid fa-bullseye", "title": "Evaluation (TRE)", "title_th": "ประเมินผลความแม่นยำ",
-         "desc": "วัดความแม่นยำแบบ keypoint detection / TRE บนชุดทดสอบ 70 เคส และเปรียบเทียบเชิงสถิติ", "status": "todo",
-         "steps": ["เทรน/ประเมินผลใหม่ด้วยข้อมูลที่มาร์กครบ", "คำนวณ TRE ของแต่ละวิธีบนชุดทดสอบ",
-                   "เขียนบทที่ 4 (ผลการทดลอง) และบทที่ 5", "ส่งรายงานฉบับสมบูรณ์ 27 ก.พ. 2570"],
-         "tools": ["Python", "SciPy / statsmodels"], "output": "ตารางเปรียบเทียบความแม่นยำและข้อสรุป"},
-    ],
+    # ภาพขั้นตอนการทำงาน (ระบบ / โมเดล / ข้อมูล) วางไฟล์ใน static/img/web/ แล้วเพิ่มตรงนี้ ว่าง = ซ่อนทั้งหัวข้อ เช่น
+    #   {"title": "ขั้นตอนการทำงานของระบบ", "image": "workflow_system.jpg"},
+    "workflow": [],
     # ผลงานการแข่งขัน: รายละเอียดอ่านจากป้ายรางวัลในรูป
     # poster: ไฟล์โปสเตอร์ย่อขนาดสำหรับเว็บ (ต้นฉบับ Info_*.png ใหญ่เกินไป ไม่ขึ้น GitHub)
     # prize: None = ยังไม่มีเงินรางวัล   organizer_url: ลิงก์ผู้จัด (ไม่ใส่ก็ได้)
@@ -256,42 +240,17 @@ SHOWCASE = {
          "desc": "ร่วมแข่งขันรอบภาคตะวันออกเฉียงเหนือ พร้อมสาธิตระบบ PelNavPlan บนบูธ",
          "photos": ["nsc_award.jpg", "nsc_booth.jpg"], "poster": "poster_nsc.jpg", "tier": "teal", "cover_pos": "center 70%"},
     ],
-    # doc: รหัสไฟล์ Google Drive (แชร์แบบ "ทุกคนที่มีลิงก์")  doc_img: รูปหน้าแรกของเอกสาร ใน static/img/web/
     "activities": [
         {"icon": "fa-solid fa-people-group", "title": "รวมตัวทีมครั้งแรก", "sub": "ประชุมทีมกับอาจารย์ที่ปรึกษาและแพทย์", "photo": "first_meeting.jpg"},
-        {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "sub": "ได้รับรองจริยธรรมการวิจัยในมนุษย์",
-         "doc": "1BXw1M-prl5sXaMGKOrCXR5PNSsQMAP8d", "doc_img": "doc_ethics.jpg"},
-        {"icon": "fa-solid fa-person-chalkboard", "title": "Proposal Defense", "sub": "สอบเค้าโครงโครงงาน (โปรเจค 1)",
-         "doc": "1T1wTjp43NnPQK-3CEy9P0sBiStLq1gYu", "doc_img": "doc_report1.jpg"},
-        {"icon": "fa-solid fa-server", "title": "Web Deployment", "sub": "ติดตั้งเว็บมาร์กจุดบนเครื่องแล็บ เข้าผ่าน VPN มข."},
+        {"image": "icon_pelnavplan.png", "title": "Web Deployment", "sub": "ติดตั้งเว็บมาร์กจุดบนเครื่องแล็บ เข้าผ่าน VPN มข."},
     ],
 }
-
-
-def workflow_with_tasks():
-    """แนบงานที่เกี่ยวข้อง (พร้อมวันที่) ให้แต่ละขั้นของ workflow"""
-    out = []
-    for n, w in enumerate(SHOWCASE["workflow"], 1):
-        w = {**w, "n": n}
-        tasks = [t for t in PROJECT["tasks"] if t.get("step") == w["n"]]
-        out.append({**w, "tasks": tasks,
-                    "start": min((t["start"] for t in tasks), default=None),
-                    "end": max((t["end"] for t in tasks), default=None)})
-    return out
 
 
 @app.route("/")  # หน้าโชว์โปรเจค
 def home():
     return render_template("index.html", p=PROJECT, sc=SHOWCASE,
-                           wf=workflow_with_tasks(), s=project_summary(PROJECT))
-
-
-@app.route("/workflow/<int:n>")  # หน้ารายละเอียดของแต่ละขั้น (1–6)
-def workflow_step(n):
-    wf = workflow_with_tasks()
-    if not 1 <= n <= len(wf):
-        abort(404)
-    return render_template("workflow.html", p=PROJECT, wf=wf, w=wf[n - 1], n=n)
+                           s=project_summary(PROJECT))
 
 
 @app.route("/dashboard")  # บอร์ดความคืบหน้าแบบละเอียด

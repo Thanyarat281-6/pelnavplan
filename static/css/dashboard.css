@@ -35,8 +35,9 @@ button { font: inherit; }
   grid-template-columns: 230px 1fr; min-height: calc(100vh - 56px); box-shadow: 0 20px 60px rgba(14, 90, 120, .12); }
 .side { background: var(--side); border-radius: 34px 0 0 34px; padding: 34px 18px; display: flex; flex-direction: column; gap: 6px;
   position: sticky; top: 28px; height: calc(100vh - 56px); }
-.logo { font-size: 1.5rem; font-weight: 600; color: var(--green); padding: 0 14px; }
-.logo b { color: #4f6bed; font-weight: 600; }
+.logo { font-size: 1.35rem; font-weight: 600; padding: 0 8px; display: flex; align-items: center; gap: 8px; }
+.logo img { height: 34px; }
+.logo span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .side .sub { color: var(--muted); font-size: .8rem; padding: 0 14px 18px; }
 .side .label { color: var(--muted); font-size: .78rem; padding: 10px 14px 4px; }
 .side a.item { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px; color: #44605a; font-size: .95rem; transition: .2s; }
@@ -57,6 +58,7 @@ button { font: inherit; }
 .title-row { display: flex; align-items: center; gap: 16px; margin-top: 22px; flex-wrap: wrap; }
 .title-banner { display: flex; align-items: center; gap: 14px; background: var(--grad); color: #fff; border-radius: 18px; padding: 14px 22px; flex: 1.4; min-width: 300px; }
 .title-banner .ic { width: 46px; height: 46px; border-radius: 50%; background: #fff; color: var(--green-dark); display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0; }
+.title-banner .ic img { width: 34px; }
 .title-banner h2 { font-size: 1.15rem; line-height: 1.25; }
 .title-banner p { font-size: .82rem; opacity: .85; line-height: 1.35; }
 .mchip { display: flex; align-items: center; gap: 10px; background: var(--panel); border-radius: 16px; padding: 10px 14px; flex: 1; min-width: 200px; }
@@ -214,3 +216,5 @@ tr.hide { display: none; }
   .g-3 { grid-template-columns: 1fr; }
   .gantt { grid-template-columns: 170px 1fr; }
 }
+#liveNote.live { color: #16a34a; }
+#liveNote.warn { color: #b45309; }

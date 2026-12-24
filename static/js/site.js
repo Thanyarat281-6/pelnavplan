@@ -4,11 +4,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const $$ = (s) => document.querySelectorAll(s);
   const thDate = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("th-TH", { month: "short", year: "2-digit" });
 
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
   // ---- ช่วงเวลาของแต่ละส่วน (แปลงเป็นวันที่ไทย) ----
   $$(".d[data-start]").forEach((el) => (el.textContent = `${thDate(el.dataset.start)} – ${thDate(el.dataset.end)}`));
 
   // ---- Reveal + เริ่ม animation ส่วน progress ----
-  let started = false;
+  let started = false, ringTimer;
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
       if (!en.isIntersecting) return;
@@ -25,13 +27,26 @@ document.addEventListener("DOMContentLoaded", () => {
     const pct = Number(ring.dataset.pct);
     ring.style.strokeDashoffset = 2 * Math.PI * 52 * (1 - pct / 100);
     let n = 0;
-    const t = setInterval(() => {
+    clearInterval(ringTimer);
+    ringTimer = setInterval(() => {
       n = Math.min(pct, n + 1);
       $("#ringNum").textContent = n;
-      if (n >= pct) clearInterval(t);
+      if (n >= pct) clearInterval(ringTimer);
     }, 1400 / Math.max(pct, 1));
     $$(".fill").forEach((f, i) => setTimeout(() => (f.style.width = f.dataset.pct + "%"), 120 * i));
   }
+
+  // ---- ข้อมูลความคืบหน้าสดจาก Google Sheet (ถ้าตั้งลิงก์ไว้) ----
+  window.PNPLive.watch(window.PNP.sheet, window.PNP.owners, (tasks) => {
+    const s = window.PNPLive.summarize(tasks, window.PNPLive.today());
+    $("#heroPct").textContent = s.overall + "%";
+    $$("[data-n]").forEach((el) => (el.textContent = s.count[el.dataset.n]));
+    $("#ringFg").dataset.pct = s.overall;
+    $("#phases").innerHTML = s.groups.map((g) => `<div class="phase">
+      <div class="row"><span>${esc(g.name)} <small class="d">${thDate(g.start)} – ${thDate(g.end)}</small></span><b>${g.pct}%</b></div>
+      <div class="bar"><div class="fill ${g.pct === 100 ? "full" : ""}" data-pct="${g.pct}"></div></div></div>`).join("");
+    if (started) startProgress();
+  });
 
   // ---- Nav ไฮไลต์ section ปัจจุบัน + ปุ่มกลับด้านบน ----
   const toTop = $("#toTop");
@@ -57,19 +72,11 @@ document.addEventListener("DOMContentLoaded", () => {
     yt.replaceWith(a);
   }
 
-  // ---- Abstract อ่านต่อ / ย่อ ----
-  const abs = $("#absText"), absBtn = $("#absToggle");
-  absBtn.addEventListener("click", () => {
-    const collapsed = abs.classList.toggle("clamp");
-    absBtn.classList.toggle("open", !collapsed);
-    absBtn.firstChild.textContent = collapsed ? "อ่านต่อ " : "ย่อ ";
-  });
   $$(".link-card.soon").forEach((a) => a.addEventListener("click", (e) => e.preventDefault()));
 
   // ---- Modal ผลงานการแข่งขัน (แกลเลอรีรูป + รายละเอียด) ----
   const modal = $("#achModal"), main = $("#galMain"), thumbs = $("#galThumbs"), info = $("#achInfo");
   let photos = [], idx = 0;
-  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const mark = (s) => (String(s).includes("รอข้อมูล") ? `<span class="todo-mark">${esc(s)}</span>` : esc(s));
 
   function show(i) {

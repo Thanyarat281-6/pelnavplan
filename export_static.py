@@ -12,12 +12,9 @@ sys.path.insert(0, src); os.chdir(src)
 import web_project as w
 c = w.app.test_client()
 pages = {"/": "index.html", "/dashboard": "dashboard.html"}
-for n in range(1, len(w.SHOWCASE["workflow"]) + 1):
-    pages[f"/workflow/{n}"] = f"workflow-{n}.html"
 os.makedirs(out, exist_ok=True)
 def fix(h):
     h = h.replace('"/static/', '"static/')
-    h = re.sub(r'(href=")/workflow/(\d+)"', r'\1workflow-\2.html"', h)
     h = h.replace('href="/dashboard"', 'href="dashboard.html"')
     h = h.replace('href="/api"', 'href="data.json"')
     h = re.sub(r'href="/(#[^"]*)?"', lambda m: f'href="index.html{m.group(1) or ""}"', h)

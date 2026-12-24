@@ -9,17 +9,43 @@ document.addEventListener("DOMContentLoaded", () => {
   const days = (a, b) => Math.round((toDate(b) - toDate(a)) / DAY) + 1;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  // ---- วันที่ภาษาไทย ----
-  $$(".dd").forEach((el) => (el.textContent = th(el.dataset.d)));
-  $$(".dr").forEach((el) => (el.textContent = `${th(el.dataset.start)} – ${th(el.dataset.end)}`));
-  $$(".dur").forEach((el) => (el.textContent = `${days(el.dataset.s, el.dataset.e)} วัน`));
+  // ---- คำนวณสรุปจากงานทั้งหมด (ใช้ทั้งข้อมูลในไฟล์และข้อมูลสดจาก Google Sheet) ----
+  function compute() {
+    D.today = D.lockToday || PNPLive.today();
+    const s = PNPLive.summarize(D.tasks, D.today);
+    D.start = s.start; D.end = s.end;
+    D.groups = s.groups.map((g) => g.name);
+    D.groupPct = s.groups.map((g) => g.pct);
+    return s;
+  }
 
-  // ---- Ring + bars ----
-  const ring = $("#ringFg"), pct = Number(ring.dataset.pct);
-  requestAnimationFrame(() => (ring.style.strokeDashoffset = 2 * Math.PI * 52 * (1 - pct / 100)));
-  let n = 0;
-  const timer = setInterval(() => { n = Math.min(pct, n + 1); $("#ringNum").textContent = n; if (n >= pct) clearInterval(timer); }, 1300 / Math.max(pct, 1));
-  setTimeout(() => $$(".fill").forEach((f) => (f.style.width = f.dataset.pct + "%")), 150);
+  let ringTimer;
+  function drawSummary(s) {
+    const ring = $("#ringFg"), pct = s.overall;
+    requestAnimationFrame(() => (ring.style.strokeDashoffset = 2 * Math.PI * 52 * (1 - pct / 100)));
+    let n = 0;
+    clearInterval(ringTimer);
+    ringTimer = setInterval(() => { n = Math.min(pct, n + 1); $("#ringNum").textContent = n; if (n >= pct) clearInterval(ringTimer); }, 1300 / Math.max(pct, 1));
+    $("#nTasks").textContent = D.tasks.length;
+    $$("[data-n]").forEach((el) => (el.textContent = s.count[el.dataset.n]));
+    $("#pStart").textContent = th(s.start);
+    $("#pEnd").textContent = th(s.end);
+    $("#pPct").textContent = $("#pFill").dataset.pct = s.timePct;
+    $("#pLeft").textContent = s.daysLeft;
+    $$("[data-member]").forEach((el) => { const m = s.member(el.dataset.member); el.textContent = `${m.done}/${m.total} งานเสร็จ · ${m.pct}%`; });
+    $$("[data-mfill]").forEach((el) => (el.dataset.pct = s.member(el.dataset.mfill).pct));
+    $$("[data-mpct]").forEach((el) => (el.textContent = s.member(el.dataset.mpct).pct + "%"));
+    $("#gList").innerHTML = s.groups.map((g) => `<div class="phase">
+      <div class="row"><span>${esc(g.name)}<br><small>${th(g.start)} – ${th(g.end)}</small></span><b>${g.pct}%</b></div>
+      <div class="bar"><div class="fill" data-pct="${g.pct}"></div></div></div>`).join("");
+    $("#tasks tbody").innerHTML = D.tasks.map((t, i) => `<tr data-owner="${t.owner}" data-status="${t.status}" data-i="${i}">
+      <td>${esc(t.title)}</td><td class="nowrap" style="color:var(--muted)">${esc(t.group)}</td>
+      <td><span class="owner">${esc(D.owners[t.owner])}</span></td>
+      <td class="nowrap">${th(t.start)}</td><td class="nowrap">${th(t.end)}</td><td class="nowrap">${days(t.start, t.end)} วัน</td>
+      <td><span class="pill ${t.status}">${D.statusTh[t.status]}</span></td>
+      <td><div class="mini"><div class="bar"><div class="fill" data-pct="${t.pct}"></div></div><span>${t.pct}%</span></div></td></tr>`).join("");
+    setTimeout(() => $$(".fill[data-pct]").forEach((f) => (f.style.width = f.dataset.pct + "%")), 150);
+  }
 
   // ---- Sidebar active ----
   const items = [...$$(".side a.item[href^='#']")];
@@ -31,6 +57,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }, { passive: true });
 
   // ================= Gantt chart =================
+  let picked = null;   // ชื่องานที่ผู้ใช้เลือกไว้ (คงไว้เมื่อข้อมูลอัปเดต)
+  function drawGantt() {
+  $("#gNames").innerHTML = '<div class="g-head">งาน / ส่วนของโครงงาน</div>';
+  $("#gInner").innerHTML = "";
   // ช่วงเวลา: ถ้าโครงงานสั้นกว่า ~7 เดือน แสดงเป็น "รายสัปดาห์" (W1, W2, ...) ไม่งั้นแสดงรายเดือน
   const s0 = toDate(D.start), e0 = toDate(D.end);
   const weekly = (e0 - s0) / DAY <= 210;
@@ -160,6 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // รายละเอียดงานที่เลือก
   function select(i) {
     const t = D.tasks[i];
+    picked = t.title;
     bars.forEach((b, k) => b && b.classList.toggle("sel", k === i));
     rows.forEach((r, k) => r && r.forEach((x) => x.classList.toggle("sel", k === i)));
     const left = Math.round((toDate(t.end) - today) / DAY);
@@ -173,13 +204,16 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="bar" style="margin-top:8px"><div class="fill" style="width:${t.pct}%"></div></div></div>`;
   }
   // เริ่มต้นเลือกงานแรกที่ "กำลังทำ"
-  select(Math.max(0, D.tasks.findIndex((t) => t.status === "doing")));
+  const keep = D.tasks.findIndex((t) => t.title === picked);
+  select(keep >= 0 ? keep : Math.max(0, D.tasks.findIndex((t) => t.status === "doing")));
 
   // คลิกแถวในตาราง → เลื่อนไป Gantt และเลือกงานนั้น
   $$("tbody tr").forEach((tr) => tr.addEventListener("click", () => {
     select(Number(tr.dataset.i));
     $("#gantt").scrollIntoView({ behavior: "smooth" });
   }));
+
+  }
 
   // ================= ตัวกรองตาราง =================
   let fOwner = "all", fStatus = "all";
@@ -195,4 +229,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (key === "owner") fOwner = c.dataset.owner; else fStatus = c.dataset.status;
     apply();
   }));
+
+  // ================= แสดงผล + อัปเดตสด =================
+  function render() { drawSummary(compute()); drawGantt(); apply(); }
+  render();
+  const note = $("#liveNote");
+  let loaded = false;
+  PNPLive.watch(D.sheet, D.owners, (tasks) => { D.tasks = tasks; loaded = true; render(); }, (st) => {
+    const at = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+    note.className = "note-est" + (st.ok && !st.bad.length ? " live" : " warn");
+    note.textContent = !st.ok ? `อ่าน Google Sheet ไม่สำเร็จ: ${st.error} · กำลังแสดง${loaded ? "ข้อมูลล่าสุดที่อ่านได้" : "ข้อมูลสำรองในเว็บ"}`
+      : `อัปเดตสดจาก Google Sheet · ตรวจล่าสุด ${at} น.` + (st.bad.length ? ` · ข้ามแถวที่กรอกไม่ครบหรือผิดรูปแบบ: ${st.bad.join(", ")}` : "");
+  });
 });

@@ -212,12 +212,12 @@ a.link-card:hover .ic { transform: scale(1.06); }
 .ach .prize span { font-size: .8rem; color: var(--green); font-family: "Kanit"; }
 .todo-mark { color: #c0392b; background: #fdecea; border-radius: 6px; padding: 0 6px; font-size: .78rem; }
 
-.acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 420px)); justify-content: center; gap: 14px; margin-top: 26px; }
-.act { padding: 16px 14px; text-align: center; display: grid; gap: 6px; justify-items: center; align-content: start; }
+.acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1000px)); justify-content: center; gap: 14px; margin-top: 26px; }
+.act { padding: 16px 14px; text-align: center; display: grid; gap: 8px; justify-items: center; align-content: start; }
 .act .ph { width: 100%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; }
 .act .ph img { width: 100%; height: 100%; object-fit: cover; }
-.act h5 { font: 500 .9rem "Kanit"; }
-.act p { font-size: .78rem; color: var(--muted); line-height: 1.4; }
+.act h5 { font: 500 1.25rem "Kanit"; }
+.act p { font-size: .95rem; color: var(--muted); line-height: 1.4; }
 .act.clickable { cursor: pointer; }
 
 /* ---------- modal ---------- */

@@ -10,8 +10,8 @@
 #    3. Abstract     บทคัดย่อ + คำสำคัญ
 #    4. Progress     สรุปความคืบหน้าแบบย่อ + ปุ่มไปหน้า Dashboard
 #    5. Workflow     6 ขั้นตอน กดแต่ละขั้นเพื่อเปิดหน้ารายละเอียด
-#    6. Activities & Achievements  ผลงานแข่งขัน (รูป + รายละเอียด) + กิจกรรม
-#    7. Video        คลิปนำเสนอผลงาน (YouTube)
+#    6. Video        คลิปนำเสนอผลงาน (YouTube)
+#    7. Activities & Achievements  ผลงานแข่งขัน (รูป + รายละเอียด) + กิจกรรม
 #  ─ หน้า Dashboard "/dashboard"  ───────────────────────────────
 #    แถบเมนูซ้าย │ KPI (% รวม, งานเสร็จ/กำลังทำ/ยังไม่เริ่ม, วันเริ่ม-สิ้นสุด)
 #                │ Gantt chart (กดแท่งเพื่อดูรายละเอียดงาน)
@@ -170,13 +170,6 @@ SHOWCASE = {
     ],
     # คลิปนำเสนอผลงาน: youtube = รหัสวิดีโอ (ส่วนหลัง youtu.be/)
     "video": {"youtube": "MwRgXxjiHhk", "title": "คลิปนำเสนอผลงาน PelNavPlan"},
-    # เอกสารที่แสดงบนหน้าเว็บ: drive = รหัสไฟล์ Google Drive (ต้องแชร์แบบ "ทุกคนที่มีลิงก์")
-    "documents": [
-        {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "desc": "เอกสารรับรองจริยธรรมการวิจัย KEXP69068",
-         "drive": "1BXw1M-prl5sXaMGKOrCXR5PNSsQMAP8d"},
-        {"icon": "fa-solid fa-file-lines", "title": "Project 1 Report", "desc": "รายงานโปรเจค 1 (เค้าโครงฉบับแก้ไข 2569)",
-         "drive": "1T1wTjp43NnPQK-3CEy9P0sBiStLq1gYu"},
-    ],
     # photo: ไฟล์อยู่ที่ static/img/web/   link: ลิงก์ GitHub/เว็บไซต์ (None = ยังไม่มี)
     # photo_pos: ตำแหน่งครอปรูปในวงกลม (ใส่เฉพาะรูปที่ใบหน้าไม่อยู่ช่วงบน)
     "team": [
@@ -263,10 +256,13 @@ SHOWCASE = {
          "desc": "ร่วมแข่งขันรอบภาคตะวันออกเฉียงเหนือ พร้อมสาธิตระบบ PelNavPlan บนบูธ",
          "photos": ["nsc_award.jpg", "nsc_booth.jpg"], "poster": "poster_nsc.jpg", "tier": "teal", "cover_pos": "center 70%"},
     ],
+    # doc: รหัสไฟล์ Google Drive (แชร์แบบ "ทุกคนที่มีลิงก์")  doc_img: รูปหน้าแรกของเอกสาร ใน static/img/web/
     "activities": [
         {"icon": "fa-solid fa-people-group", "title": "รวมตัวทีมครั้งแรก", "sub": "ประชุมทีมกับอาจารย์ที่ปรึกษาและแพทย์", "photo": "first_meeting.jpg"},
-        {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "sub": "ได้รับรองจริยธรรมการวิจัยในมนุษย์"},
-        {"icon": "fa-solid fa-person-chalkboard", "title": "Proposal Defense", "sub": "สอบเค้าโครงโครงงาน (โปรเจค 1)"},
+        {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "sub": "ได้รับรองจริยธรรมการวิจัยในมนุษย์",
+         "doc": "1BXw1M-prl5sXaMGKOrCXR5PNSsQMAP8d", "doc_img": "doc_ethics.jpg"},
+        {"icon": "fa-solid fa-person-chalkboard", "title": "Proposal Defense", "sub": "สอบเค้าโครงโครงงาน (โปรเจค 1)",
+         "doc": "1T1wTjp43NnPQK-3CEy9P0sBiStLq1gYu", "doc_img": "doc_report1.jpg"},
         {"icon": "fa-solid fa-server", "title": "Web Deployment", "sub": "ติดตั้งเว็บมาร์กจุดบนเครื่องแล็บ เข้าผ่าน VPN มข."},
     ],
 }

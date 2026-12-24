@@ -268,8 +268,6 @@ SHOWCASE = {
         {"icon": "fa-solid fa-shield-heart", "title": "Ethics Approval", "sub": "ได้รับรองจริยธรรมการวิจัยในมนุษย์"},
         {"icon": "fa-solid fa-person-chalkboard", "title": "Proposal Defense", "sub": "สอบเค้าโครงโครงงาน (โปรเจค 1)"},
         {"icon": "fa-solid fa-server", "title": "Web Deployment", "sub": "ติดตั้งเว็บมาร์กจุดบนเครื่องแล็บ เข้าผ่าน VPN มข."},
-        {"icon": "fa-solid fa-location-dot", "title": "Keypoints Complete", "sub": "ทีมมาร์กจุดเบื้องต้นครบทุกเคส"},
-        {"icon": "fa-solid fa-microchip", "title": "First Models", "sub": "เทรนวิธีที่ 1 สำเร็จ"},
     ],
 }
 

@@ -19,7 +19,7 @@
       <a href="#top" class="brand"><i class="fa-solid fa-bone"></i> <span>Pel<b>Nav</b>Plan</span></a>
       <div class="nav-links">
         <a href="#team">Team</a>
-        <a href="#documents">Documents</a>
+        {% if sc.documents %}<a href="#documents">Documents</a>{% endif %}
         <a href="#abstract">Abstract</a>
         <a href="#progress">Progress</a>
         <a href="#workflow">Workflow</a>
@@ -85,6 +85,7 @@
     </section>
 
     <!-- ===== เอกสาร: จริยธรรม + รายงานโปรเจค 1 ===== -->
+    {% if sc.documents %}
     <section id="documents" class="reveal">
       <div class="section-head"><span class="kicker">Documents</span><h2>เอกสารโครงงาน</h2></div>
       <div class="docs">
@@ -100,6 +101,7 @@
         {% endfor %}
       </div>
     </section>
+    {% endif %}
 
     <!-- ===== 3. Abstract + ลิงก์ ===== -->
     <section id="abstract" class="reveal">

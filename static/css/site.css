@@ -74,13 +74,13 @@ section { margin-top: 70px; }
 .btn.ghost:hover { background: #fff; }
 
 /* ---------- hero (แบบเดิม: จัดกลาง ตัวอักษรไล่สี) ---------- */
-.hero { max-width: 1100px; margin: 0 auto; padding: 70px 20px 20px; text-align: center; min-height: calc(100vh - 90px);
+.hero { container-type: inline-size; max-width: 1100px; margin: 0 auto; padding: 70px 20px 20px; text-align: center; min-height: calc(100vh - 90px);
   display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .hero > * { animation: fadeUp .8s ease both; }
 .hero h1 { font-size: clamp(3rem, 8vw, 5.2rem); line-height: 1.05; margin: 22px 0 14px; font-weight: 600; animation-delay: .1s; }
 /* ชื่ออังกฤษเด่นกว่าไทย และชื่อไทยอยู่บรรทัดเดียวเสมอ */
 .hero .en { font-size: clamp(1.3rem, 3vw, 2.1rem); font-weight: 600; line-height: 1.3; color: var(--ink); animation-delay: .2s; }
-.hero .th { font-size: min(1.35rem, 3.05vw); font-weight: 400; white-space: nowrap; color: var(--muted); margin-top: 8px; animation-delay: .3s; }
+.hero .th { font-size: min(1.35rem, calc((100cqi + 20px) / 32.4)); font-weight: 400; white-space: nowrap; color: var(--muted); margin: 8px -12px 0; animation-delay: .3s; }
 .hero .org { margin-top: 20px; display: grid; gap: 8px; color: var(--muted); font-size: .95rem; animation-delay: .4s; }
 .hero .org > span { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 8px; }
 .org-logo { height: 46px; width: auto; }
@@ -264,7 +264,7 @@ footer a { color: var(--green); }
   .links { grid-template-columns: 1fr 1fr; } .link-col { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
   .progress-grid { grid-template-columns: 1fr; }
   .modal-box { grid-template-columns: 1fr; }
-  .nav-links { display: none; }
+  .nav-links { display: none; } .nav-inner .btn { margin-left: auto; }
 }
 @media (max-width: 600px) {
   .team, .ach-grid { grid-template-columns: minmax(0, 1fr); }

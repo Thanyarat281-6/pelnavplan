@@ -43,9 +43,11 @@ PROJECT = {
     "org": "สาขาวิชาสถิติและวิทยาการข้อมูล คณะวิทยาศาสตร์ มหาวิทยาลัยขอนแก่น",
     "partner": "โรงพยาบาลขอนแก่น",
     "updated": "24 ธ.ค. 2569",
-    # Gantt แบบ real-time: วางลิงก์ Google Sheet ตรงนี้ (แชร์แบบ "ทุกคนที่มีลิงก์ ดูได้") แล้วเว็บจะดึงข้อมูลจากชีตเอง
-    # หัวคอลัมน์ตามไฟล์ gantt_sheet_template.csv   ปล่อยว่าง = ใช้รายการ tasks ด้านล่าง
-    "sheet_url": "",
+    # Gantt แบบ real-time: เว็บอ่าน Google Sheet เองทุก 30 วินาที (ชีตต้องแชร์แบบ "ทุกคนที่มีลิงก์ ดูได้")
+    # sheet_url      = แผนรายสัปดาห์ (คอลัมน์ กิจกรรม ประเภท เริ่ม สิ้นสุด สถานะ)  ว่างหรืออ่านไม่ได้ = ใช้รายการ tasks ด้านล่าง
+    # plan_sheet_url = แผนทั้งโครงงาน (แผ่นแรก ระบายสีช่องสัปดาห์)  ว่าง = ซ่อนปุ่มสลับแผน
+    "sheet_url": "https://docs.google.com/spreadsheets/d/1nYHW1eQfoVMRrEQcoasAGvKhFBSClAZ5/edit#gid=2140269933",
+    "plan_sheet_url": "https://docs.google.com/spreadsheets/d/1R_p_oaroK7avRbtIOidFjQ0mQaX_MZyxVeP1F4aVDEQ/edit",
     # "today": "2026-12-18",   # ใส่ถ้าต้องการล็อกเส้น "วันนี้" ใน Gantt (ไม่ใส่ = ใช้วันที่จริงของเครื่อง)
     "phase": "โปรเจค 2 + ประกวด I-New Gen Award 2027 (วช.)",
     "members": [

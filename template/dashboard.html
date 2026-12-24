@@ -79,7 +79,7 @@
 
       <!-- Gantt -->
       <div class="panel white" id="gantt" style="margin-top:18px">
-        <h3><i class="fa-solid fa-chart-gantt h"></i> Gantt Chart รายสัปดาห์ · PelNavPlan + I-New Gen Award 2027
+        <h3><i class="fa-solid fa-chart-gantt h"></i> <span style="white-space:nowrap">Gantt Chart</span>
           <span class="gantt-tools">
             <span class="legend"><i style="background:linear-gradient(90deg,#0ea5b7,#3b82f6)"></i>เสร็จแล้ว</span>
             <span class="legend"><i style="background:var(--amber)"></i>กำลังทำ (สีเข้ม = ส่วนที่ทำแล้ว)</span>
@@ -88,6 +88,10 @@
             <span class="legend"><i style="background:#e25b5b;width:3px"></i>วันนี้</span>
           </span>
         </h3>
+        {% if p.plan_sheet_url %}<div class="views" role="group" aria-label="เลือกแผน">
+          <button class="chip active" data-view="week" aria-pressed="true">รายสัปดาห์ (โปรเจค 2 + วช.)</button>
+          <button class="chip" data-view="plan" aria-pressed="false">ทั้งโครงงาน (มิ.ย. 69 – มี.ค. 70)</button>
+          </div>{% endif %}
         <div class="gantt">
           <div class="g-names" id="gNames"><div class="g-head">งาน / ส่วนของโครงงาน</div></div>
           <div class="g-scroll"><div class="g-inner" id="gInner"></div></div>
@@ -161,7 +165,7 @@
   <script>
     window.PNP = {
       tasks: {{ tasks | tojson }},
-      sheet: {{ p.sheet_url | tojson }}, lockToday: {{ (p.today or "") | tojson }},
+      sheet: {{ p.sheet_url | tojson }}, planSheet: {{ (p.plan_sheet_url or "") | tojson }}, lockToday: {{ (p.today or "") | tojson }},
       owners: {{ owner_name | tojson }},
       statusTh: {{ status_th | tojson }},
     };

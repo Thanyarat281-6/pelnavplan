@@ -218,3 +218,5 @@ tr.hide { display: none; }
 }
 #liveNote.live { color: #16a34a; }
 #liveNote.warn { color: #b45309; }
+.views { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 14px; }
+.pill.flag { background: #ffe4d6; color: #c2410c; }

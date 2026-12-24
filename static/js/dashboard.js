@@ -9,6 +9,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const days = (a, b) => Math.round((toDate(b) - toDate(a)) / DAY) + 1;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  const stat = (t) => t.label || D.statusTh[t.status];
+
   // ---- คำนวณสรุปจากงานทั้งหมด (ใช้ทั้งข้อมูลในไฟล์และข้อมูลสดจาก Google Sheet) ----
   function compute() {
     D.today = D.lockToday || PNPLive.today();
@@ -42,7 +44,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <td>${esc(t.title)}</td><td class="nowrap" style="color:var(--muted)">${esc(t.group)}</td>
       <td><span class="owner">${esc(D.owners[t.owner])}</span></td>
       <td class="nowrap">${th(t.start)}</td><td class="nowrap">${th(t.end)}</td><td class="nowrap">${days(t.start, t.end)} วัน</td>
-      <td><span class="pill ${t.status}">${D.statusTh[t.status]}</span></td>
+      <td><span class="pill ${t.status}${t.label ? " flag" : ""}">${stat(t)}</span></td>
       <td><div class="mini"><div class="bar"><div class="fill" data-pct="${t.pct}"></div></div><span>${t.pct}%</span></div></td></tr>`).join("");
     setTimeout(() => $$(".fill[data-pct]").forEach((f) => (f.style.width = f.dataset.pct + "%")), 150);
   }
@@ -89,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const pos = (d) => ((d - min) / span) * 100;
 
   const names = $("#gNames"), inner = $("#gInner");
-  if (weekly) inner.style.minWidth = cols.length * 42 + "px";
+  inner.style.minWidth = cols.length * (weekly ? 42 : 60) + "px";
   // หัวตาราง + เส้นแบ่งคอลัมน์
   const head = document.createElement("div");
   head.className = "g-head";
@@ -181,7 +183,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // tooltip
   function tip(e, t) {
     const el = $("#gTip");
-    el.innerHTML = `<b>${esc(t.title)}</b><br>${th(t.start)} – ${th(t.end)} (${days(t.start, t.end)} วัน)<br>${D.statusTh[t.status]} · ${t.pct}%`;
+    el.innerHTML = `<b>${esc(t.title)}</b><br>${th(t.start)} – ${th(t.end)} (${days(t.start, t.end)} วัน)<br>${stat(t)} · ${t.pct}%`;
     el.style.left = Math.min(e.clientX + 14, window.innerWidth - 300) + "px";
     el.style.top = e.clientY + 14 + "px";
     el.classList.add("on");
@@ -200,7 +202,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <div><small>ผู้รับผิดชอบ</small><b>${esc(D.owners[t.owner])}</b></div>
       <div><small>${t.start === t.end ? "วันที่" : "เริ่ม – สิ้นสุด"}</small><b>${t.start === t.end ? th(t.start) : th(t.start) + " – " + th(t.end)}</b></div>
       <div><small>ระยะเวลา</small><b>${days(t.start, t.end)} วัน</b><div class="note">${remain}</div></div>
-      <div><small>สถานะ</small><span class="pill ${t.status}">${D.statusTh[t.status]}</span>
+      <div><small>สถานะ</small><span class="pill ${t.status}${t.label ? " flag" : ""}">${stat(t)}</span>
         <div class="bar" style="margin-top:8px"><div class="fill" style="width:${t.pct}%"></div></div></div>`;
   }
   // เริ่มต้นเลือกงานแรกที่ "กำลังทำ"
@@ -234,11 +236,36 @@ document.addEventListener("DOMContentLoaded", () => {
   function render() { drawSummary(compute()); drawGantt(); apply(); }
   render();
   const note = $("#liveNote");
-  let loaded = false;
-  PNPLive.watch(D.sheet, D.owners, (tasks) => { D.tasks = tasks; loaded = true; render(); }, (st) => {
-    const at = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+  // สองแผน: week = แผนรายสัปดาห์ (ชีตแรก)  plan = แผนทั้งโครงงาน (ชีตที่สอง อ่านเมื่อกดดู)
+  const base = D.tasks, views = { week: { tasks: base }, plan: {} };
+  let mode = "week";
+  function showNote() {
+    const v = views[mode], st = v.state;
+    if (!st) { note.className = "note-est"; note.textContent = D.sheet || mode === "plan" ? "กำลังอ่านข้อมูลจาก Google Sheet…" : note.textContent; return; }
     note.className = "note-est" + (st.ok && !st.bad.length ? " live" : " warn");
-    note.textContent = !st.ok ? `อ่าน Google Sheet ไม่สำเร็จ: ${st.error} · กำลังแสดง${loaded ? "ข้อมูลล่าสุดที่อ่านได้" : "ข้อมูลสำรองในเว็บ"}`
-      : `อัปเดตสดจาก Google Sheet · ตรวจล่าสุด ${at} น.` + (st.bad.length ? ` · ข้ามแถวที่กรอกไม่ครบหรือผิดรูปแบบ: ${st.bad.join(", ")}` : "");
-  });
+    note.textContent = !st.ok ? `อ่าน Google Sheet ไม่สำเร็จ: ${st.error}` + (v.live ? " · กำลังแสดงข้อมูลล่าสุดที่อ่านได้" : mode === "week" ? " · กำลังแสดงข้อมูลสำรองในเว็บ" : "")
+      : `อัปเดตสดจาก Google Sheet · ตรวจล่าสุด ${v.at} น.` + (st.bad.length ? ` · ข้ามแถวที่กรอกไม่ครบหรือผิดรูปแบบ: ${st.bad.join(", ")}` : "");
+  }
+  // เมื่อสลับแผน เลื่อน Gantt ให้เห็นเส้นวันนี้
+  let jump = false;
+  function toToday() {
+    const box = $(".g-scroll"), line = $(".g-today");
+    if (!jump || !views[mode].tasks) return;
+    jump = false;
+    if (line) box.scrollLeft = line.offsetLeft - box.clientWidth / 2;
+  }
+  const listen = (key, url, opts) => PNPLive.watch(url, D.owners,
+    (tasks) => { Object.assign(views[key], { tasks, live: true }); if (mode === key) { D.tasks = tasks; render(); toToday(); } },
+    (st) => { Object.assign(views[key], { state: st, at: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) }); if (mode === key) showNote(); },
+    { ...opts, active: () => mode === key });
+  const pull = { week: listen("week", D.sheet, { base }), plan: listen("plan", D.planSheet, { plan: true }) };
+  if (D.sheet) showNote();
+  $$("[data-view]").forEach((b) => b.addEventListener("click", () => {
+    mode = b.dataset.view;
+    $$("[data-view]").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); });
+    if (views[mode].tasks) { D.tasks = views[mode].tasks; render(); }
+    jump = true; toToday();
+    showNote();
+    pull[mode]();
+  }));
 });
